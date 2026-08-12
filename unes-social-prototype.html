@@ -1,0 +1,1174 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UNES Social — ECHO Prototype</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap');
+
+:root{
+  --bg:#18191a; --panel:#242526; --panel-2:#3a3b3c; --panel-hov:#4e4f50; --border:#3e4042;
+  --text:#e4e6eb; --text-dim:#b0b3b8; --text-faint:#8a8d91;
+  --brand:#4c8dff; --brand-dim:#274a82;
+  --atk:#ff5d5d; --atk-dim:#5c2323; --net:#35c9b0; --net-dim:#1b5b50; --kw:#f2b84b; --kw-dim:#5c4419;
+  --badge:#f02849; --sysfont:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --shadow:0 2px 10px rgba(0,0,0,.35);
+}
+:root[data-theme="light"]{
+  --bg:#f0f2f5; --panel:#ffffff; --panel-2:#e4e6eb; --panel-hov:#d8dadf; --border:#dadde1;
+  --text:#050505; --text-dim:#65676b; --text-faint:#8a8d91; --brand-dim:#dbe9ff;
+  --shadow:0 1px 4px rgba(0,0,0,.12);
+}
+*{box-sizing:border-box; margin:0; padding:0;}
+html,body{height:100%;}
+body{background:var(--bg); color:var(--text); font-family:var(--sysfont); font-size:15px; min-height:100vh; transition:background .2s,color .2s;}
+.mono{font-family:'JetBrains Mono',monospace;}
+button{font-family:inherit; cursor:pointer;}
+a{color:inherit; text-decoration:none;}
+img{display:block;}
+::-webkit-scrollbar{width:8px; height:8px;}
+::-webkit-scrollbar-thumb{background:var(--panel-2); border-radius:8px;}
+.hide{display:none !important;}
+
+.av{border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:700; color:#0e0e10; flex-shrink:0;}
+
+/* ============ TOP NAV ============ */
+.topnav{height:56px; background:var(--panel); border-bottom:1px solid var(--border); display:flex; align-items:center; padding:0 12px; gap:10px; position:sticky; top:0; z-index:60; box-shadow:var(--shadow);}
+.brand{display:flex; align-items:center; gap:8px; width:230px; flex-shrink:0; background:none; border:none; padding:0;}
+.brand .logo{width:36px; height:36px; border-radius:50%; background:var(--brand); display:flex; align-items:center; justify-content:center; font-weight:800; font-size:17px; color:#fff;}
+.brand .name{font-weight:800; font-size:19px; letter-spacing:-.2px; color:var(--text);}
+.search{background:var(--panel-2); border:none; border-radius:20px; padding:9px 14px; color:var(--text); font-size:14px; width:220px;}
+.search::placeholder{color:var(--text-faint);}
+.nav-center{flex:1; display:flex; justify-content:center; gap:6px;}
+.nav-tab{width:96px; height:48px; border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:22px; color:var(--text-faint); border-bottom:3px solid transparent; background:none; border-top:none; border-left:none; border-right:none;}
+.nav-tab.on{color:var(--brand); border-bottom-color:var(--brand);}
+.nav-tab:hover{background:var(--panel-2); border-radius:8px;}
+.nav-right{display:flex; align-items:center; gap:8px; width:280px; justify-content:flex-end; flex-shrink:0;}
+.icon-btn{width:40px; height:40px; border-radius:50%; background:var(--panel-2); border:none; display:flex; align-items:center; justify-content:center; font-size:18px; color:var(--text); position:relative;}
+.icon-btn:hover{background:var(--panel-hov);}
+.lang-btn{width:auto; padding:0 12px; font-weight:800; font-size:12.5px; letter-spacing:.03em; font-family:'JetBrains Mono',monospace;}
+.badge{position:absolute; top:-4px; right:-4px; background:var(--badge); color:#fff; font-size:10px; font-weight:700; border-radius:10px; min-width:17px; height:17px; display:flex; align-items:center; justify-content:center; padding:0 3px; font-family:'JetBrains Mono',monospace;}
+.me-av{width:40px; height:40px; font-size:14px; border:none;}
+
+/* ============ LAYOUT ============ */
+.app{display:flex; max-width:1500px; margin:0 auto;}
+.sidebar{width:280px; flex-shrink:0; padding:14px 10px; position:sticky; top:56px; height:calc(100vh - 56px); overflow-y:auto;}
+.side-item{display:flex; align-items:center; gap:12px; padding:9px 10px; border-radius:8px; margin-bottom:2px; font-size:15.5px; font-weight:600; color:var(--text); width:100%; background:none; border:none; text-align:left;}
+.side-item .ic{width:34px; height:34px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:17px; flex-shrink:0;}
+.side-item:hover{background:var(--panel-2);}
+.side-item.on{background:var(--brand-dim); color:var(--brand);}
+.side-item .count{margin-left:auto; background:var(--badge); color:#fff; font-size:11px; font-weight:700; border-radius:10px; padding:1px 7px; font-family:'JetBrains Mono',monospace;}
+.side-user{display:flex; align-items:center; gap:12px; padding:9px 10px; border-radius:8px; margin-bottom:8px; width:100%; background:none; border:none; text-align:left;}
+.side-user:hover{background:var(--panel-2);}
+.side-user b{font-size:15px; color:var(--text);} .side-user small{display:block; color:var(--text-faint); font-size:12px;}
+.side-sep{border-top:1px solid var(--border); margin:10px 4px;}
+
+.main{flex:1; min-width:0; padding:20px 12px 40px; max-width:680px; margin:0 auto;}
+.rail{width:300px; flex-shrink:0; padding:20px 10px; position:sticky; top:56px; height:calc(100vh - 56px); overflow-y:auto;}
+
+.panel{display:none;}
+.panel.active{display:block;}
+
+/* ============ STORIES ============ */
+.stories{display:flex; gap:8px; margin-bottom:14px; overflow-x:auto; padding-bottom:2px;}
+.story{width:104px; height:170px; border-radius:12px; flex-shrink:0; position:relative; overflow:hidden; display:flex; align-items:flex-end; padding:8px; font-size:12px; font-weight:700; color:#fff;}
+.story .story-av{position:absolute; top:8px; left:8px; width:32px; height:32px; border-radius:50%; border:3px solid var(--brand); font-size:12px;}
+.story.add{background:var(--panel); flex-direction:column; align-items:center; justify-content:flex-end; padding:0; color:var(--text);}
+.story.add .plus{width:36px; height:36px; border-radius:50%; background:var(--brand); display:flex; align-items:center; justify-content:center; font-size:20px; margin-bottom:-18px; z-index:2; border:4px solid var(--panel); color:#fff;}
+.story.add .cap{background:#fff; color:#050505; width:100%; text-align:center; padding:22px 0 8px; font-weight:700;}
+
+/* ============ COMPOSER ============ */
+.composer-box{background:var(--panel); border-radius:12px; padding:14px; margin-bottom:14px; box-shadow:var(--shadow);}
+.composer-top{display:flex; align-items:center; gap:10px; margin-bottom:12px;}
+.composer-input{flex:1; background:var(--panel-2); border-radius:20px; padding:11px 16px; color:var(--text-faint); font-size:15px; border:none; text-align:left;}
+.composer-actions{display:flex; border-top:1px solid var(--border); padding-top:8px; gap:4px;}
+.composer-act{flex:1; display:flex; align-items:center; justify-content:center; gap:8px; padding:8px; border-radius:8px; font-weight:600; font-size:13.5px; color:var(--text-dim); background:none; border:none;}
+.composer-act:hover{background:var(--panel-2);}
+
+/* ============ POST CARD ============ */
+.post{background:var(--panel); border-radius:10px; margin-bottom:14px; overflow:hidden; box-shadow:var(--shadow);}
+.post.mine-atk{box-shadow:0 0 0 2px var(--atk) inset;}
+.post.mine-net{box-shadow:0 0 0 2px var(--net) inset;}
+.post.ending{box-shadow:0 0 0 2px var(--kw) inset;}
+.post-head{display:flex; align-items:center; gap:10px; padding:12px 14px 0;}
+.post-name{font-weight:700; font-size:14.5px; display:flex; align-items:center; gap:6px;}
+.post-meta{font-size:12px; color:var(--text-faint);}
+.post-more{margin-left:auto; color:var(--text-faint); font-size:18px; padding:4px 8px; background:none; border:none;}
+.post-body{padding:10px 14px; font-size:14.5px; line-height:1.5;}
+.post-media{width:100%; min-height:220px; position:relative; overflow:hidden; background:linear-gradient(135deg,#2b2d3d,#1c1d2b); display:flex; align-items:center; justify-content:center;}
+.post-media .cap-icon{font-size:44px; opacity:.25; color:#fff;}
+.kw-pin{position:absolute; background:rgba(0,0,0,.55); border:1.5px solid var(--kw); color:var(--kw); border-radius:8px; padding:6px 10px; font-size:12px; font-weight:700; cursor:pointer; font-family:'JetBrains Mono',monospace;}
+.kw-pin::after{content:''; position:absolute; left:50%; bottom:-7px; transform:translateX(-50%); border:6px solid transparent; border-top-color:var(--kw);}
+.kw-pin.picked{background:var(--kw); color:#241a02;}
+.post-stats{display:flex; align-items:center; justify-content:space-between; padding:8px 14px; font-size:12.5px; color:var(--text-faint);}
+.post-bar{display:flex; border-top:1px solid var(--border); margin:0 8px; padding:2px 0;}
+.post-bar button{flex:1; display:flex; align-items:center; justify-content:center; gap:7px; padding:8px; border-radius:6px; background:none; border:none; color:var(--text-dim); font-weight:600; font-size:13.5px;}
+.post-bar button:hover{background:var(--panel-2);}
+.post-bar button.liked{color:var(--brand);}
+.comment-row{display:flex; gap:8px; padding:6px 14px; align-items:flex-start;}
+.comment-row .av{width:28px; height:28px; font-size:11px;}
+.comment-bub{background:var(--panel-2); border-radius:14px; padding:7px 12px; font-size:13px; line-height:1.4; color:var(--text);}
+.comment-bub b{display:block; font-size:12.5px; margin-bottom:1px;}
+.comments-block{padding-bottom:10px;}
+.comment-compose{display:flex; gap:8px; padding:6px 14px 12px; align-items:center;}
+.comment-compose input{flex:1; background:var(--panel-2); border:none; border-radius:16px; padding:8px 12px; font-size:13px; color:var(--text);}
+.comment-compose button{background:var(--brand); color:#fff; border:none; border-radius:16px; padding:8px 14px; font-size:12.5px; font-weight:700;}
+
+mark.kw{background:transparent; color:var(--kw); border:1px solid var(--kw-dim); border-radius:5px; padding:1px 4px; cursor:pointer; font-weight:600; font-family:'JetBrains Mono',monospace; font-size:13px;}
+mark.kw.picked{background:var(--kw); color:#241a02; border-color:var(--kw);}
+mark.kw:hover{background:rgba(242,184,75,.18);}
+mark.kw.used, .kw-pin.used{opacity:.32; pointer-events:none;}
+
+/* ============ RIGHT RAIL WIDGETS ============ */
+.widget{background:var(--panel); border-radius:12px; padding:14px; margin-bottom:14px; box-shadow:var(--shadow);}
+.widget-title{font-size:11px; font-weight:700; letter-spacing:.06em; color:var(--text-faint); text-transform:uppercase; margin-bottom:10px; font-family:'JetBrains Mono',monospace;}
+.role-chip{display:inline-flex; align-items:center; gap:6px; font-size:11.5px; font-weight:700; padding:4px 10px; border-radius:20px; margin-bottom:10px; font-family:'JetBrains Mono',monospace;}
+.role-chip.atk{background:var(--atk-dim); color:#ffb1b1;}
+.role-chip.net{background:var(--net-dim); color:#a7f0e3;}
+.meter-track{position:relative; height:14px; border-radius:6px; overflow:hidden; background:var(--panel-2); display:flex; margin-bottom:6px;}
+.meter-net{height:100%; background:linear-gradient(90deg,var(--net-dim),var(--net));}
+.meter-atk{height:100%; background:linear-gradient(90deg,var(--atk),var(--atk-dim));}
+.meter-zones{position:absolute; inset:0; display:flex; pointer-events:none;}
+.meter-zones div{flex:1; border:1.5px solid; margin:0 -1px; border-radius:4px;}
+.meter-zones div:nth-child(1){border-color:#2ecc71;}
+.meter-zones div:nth-child(2){border-color:#f1c40f;}
+.meter-zones div:nth-child(3){border-color:#e74c3c;}
+.meter-nums{display:flex; justify-content:space-between; font-family:'JetBrains Mono',monospace; font-size:12px;}
+.meter-nums .n{color:var(--net); font-weight:700;} .meter-nums .a{color:var(--atk); font-weight:700;}
+.stat-num{font-size:15.5px; font-weight:800; color:var(--text);}
+.goal-txt{font-size:12.5px; color:var(--text-dim); line-height:1.55; margin-top:10px;}
+.hoi-row{display:flex; align-items:center; justify-content:space-between; margin-bottom:6px;}
+.hoi-label{font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--text-faint);}
+.ap-pill{font-family:'JetBrains Mono',monospace; font-size:11px; background:var(--panel-2); padding:3px 9px; border-radius:20px; color:var(--text-dim);}
+
+/* ============ NOTIFICATIONS ============ */
+.notif-wrap{max-width:640px; margin:0 auto;}
+.notif-head{display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; padding:0 4px;}
+.notif-head h2{font-size:24px;}
+.notif-head button{color:var(--brand); font-size:13.5px; font-weight:600; background:none; border:none;}
+.notif-tabs{display:flex; gap:8px; margin-bottom:16px;}
+.notif-tabs button{padding:7px 14px; border-radius:20px; font-size:13.5px; font-weight:600; background:var(--panel-2); color:var(--text-dim); border:none;}
+.notif-tabs button.on{background:var(--brand); color:#fff;}
+.notif-sec{font-size:16px; font-weight:700; margin:14px 4px 8px;}
+.notif-item{display:flex; align-items:center; gap:12px; padding:10px; border-radius:8px; margin-bottom:2px;}
+.notif-item:hover{background:var(--panel-2);}
+.notif-item .txt{font-size:14px; line-height:1.4;}
+.notif-item .time{color:var(--brand); font-size:12.5px; margin-top:2px;}
+.notif-dot{width:8px; height:8px; border-radius:50%; background:var(--brand); margin-left:auto; flex-shrink:0;}
+
+/* ============ MESSENGER ============ */
+.msgr{display:flex; height:calc(100vh - 90px); background:var(--panel); border-radius:12px; overflow:hidden; max-width:980px; margin:0 auto; box-shadow:var(--shadow);}
+.chat-list{width:320px; border-right:1px solid var(--border); overflow-y:auto; flex-shrink:0;}
+.chat-list-head{padding:16px 16px 8px; font-size:20px; font-weight:800;}
+.chat-item{display:flex; gap:10px; padding:10px 14px; align-items:center; width:100%; background:none; border:none; text-align:left;}
+.chat-item.on{background:var(--brand-dim);}
+.chat-item:hover{background:var(--panel-2);}
+.chat-item .nm{font-size:14.5px; font-weight:600; color:var(--text);}
+.chat-item .prev{font-size:12.5px; color:var(--text-faint); max-width:190px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+.chat-item .meta{margin-left:auto; text-align:right;}
+.chat-item .meta .t{font-size:11px; color:var(--text-faint);}
+.thread{flex:1; display:flex; flex-direction:column; min-width:0;}
+.thread-head{display:flex; align-items:center; gap:10px; padding:12px 16px; border-bottom:1px solid var(--border);}
+.thread-head b{font-size:15px;} .thread-head small{display:block; color:var(--net); font-size:12px;}
+.thread-body{flex:1; padding:16px; overflow-y:auto; display:flex; flex-direction:column; gap:4px;}
+.bub-row{display:flex; gap:8px; align-items:flex-end;}
+.bub-row.me{justify-content:flex-end;}
+.bub{max-width:64%; padding:9px 13px; border-radius:16px; font-size:14px; line-height:1.4;}
+.bub-row .av{width:24px; height:24px; font-size:10px;}
+.bub.them{background:var(--panel-2); border-bottom-left-radius:4px; color:var(--text);}
+.bub.me{background:var(--brand); border-bottom-right-radius:4px; color:#fff;}
+.thread-foot{padding:12px 16px; border-top:1px solid var(--border); font-size:13px; color:var(--text-faint);}
+
+/* ============ PROFILE ============ */
+.profile-wrap{max-width:900px; margin:0 auto;}
+.cover{height:220px; border-radius:0 0 10px 10px; position:relative;}
+.profile-head{display:flex; align-items:flex-end; gap:18px; padding:0 20px; margin-top:-52px; position:relative;}
+.profile-av{width:150px; height:150px; border-radius:50%; border:4px solid var(--bg); font-size:44px;}
+.profile-info{padding-bottom:14px;}
+.profile-info h1{font-size:26px;}
+.profile-info .sub{color:var(--text-faint); font-size:14px; margin-top:2px;}
+.profile-bio{display:flex; flex-wrap:wrap; gap:14px; padding:16px 20px 6px; font-size:14px; color:var(--text-dim);}
+.profile-tabs{display:flex; gap:4px; padding:10px 20px 0; border-bottom:1px solid var(--border); margin-top:4px;}
+.profile-tabs button{padding:14px 16px; font-weight:600; font-size:15px; color:var(--text-faint); border-bottom:3px solid transparent; background:none; border-top:none; border-left:none; border-right:none;}
+.profile-tabs button.on{color:var(--brand); border-bottom-color:var(--brand);}
+.profile-feed{max-width:600px; margin:16px auto 0;}
+
+/* ============ PLACEHOLDER PANEL ============ */
+.ph-wrap{display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:80px 20px; color:var(--text-dim);}
+.ph-wrap .ic{font-size:52px; margin-bottom:16px;}
+.ph-wrap h2{font-size:19px; color:var(--text); margin-bottom:8px;}
+.ph-wrap p{font-size:13.5px; max-width:340px; line-height:1.5;}
+
+/* ============ TRAY ============ */
+.tray{position:fixed; left:0; right:0; bottom:0; z-index:70; background:rgba(24,25,26,.72); backdrop-filter:blur(10px); border-top:1px solid rgba(255,255,255,.08); padding:12px 20px; display:flex; align-items:center; gap:12px; transform:translateY(100%); transition:transform .3s cubic-bezier(.2,.8,.2,1);}
+.tray.show{transform:translateY(0);}
+.tray-label{font-family:'JetBrains Mono',monospace; font-size:11px; color:#b0b3b8; flex-shrink:0;}
+.tray-pills{flex:1; display:flex; gap:8px; flex-wrap:wrap;}
+.tray-pill{background:var(--kw); color:#241a02; font-size:12.5px; font-weight:700; padding:6px 10px; border-radius:16px; display:flex; align-items:center; gap:6px;}
+.tray-pill button{background:none; border:none; color:#241a02; font-weight:800; font-size:13px; line-height:1;}
+
+/* ============ TOAST ============ */
+.toast-wrap{position:fixed; bottom:24px; left:50%; transform:translateX(-50%); z-index:120; display:flex; flex-direction:column; gap:8px; align-items:center;}
+.toast{background:#050505; color:#fff; font-size:13.5px; font-weight:600; padding:10px 18px; border-radius:24px; box-shadow:0 6px 20px rgba(0,0,0,.4); opacity:0; transform:translateY(10px); transition:opacity .25s, transform .25s;}
+.toast.show{opacity:1; transform:translateY(0);}
+
+/* ============ BUTTONS ============ */
+.btn{border:none; border-radius:20px; padding:10px 18px; font-weight:700; font-size:13.5px;}
+.btn.brand{background:var(--brand); color:#fff;}
+.btn.atk{background:var(--atk); color:#1a0a0a;}
+.btn.net{background:var(--net); color:#052018;}
+.btn.ghost{background:var(--panel-2); color:var(--text);}
+.btn:disabled{opacity:.4; cursor:not-allowed;}
+
+/* ============ MODAL ============ */
+.modal-bg{position:fixed; inset:0; background:rgba(0,0,0,.65); z-index:90; display:none; align-items:center; justify-content:center;}
+.modal-bg.show{display:flex;}
+.modal{width:480px; max-width:92vw; background:var(--panel); border-radius:14px; overflow:hidden; max-height:88vh; display:flex; flex-direction:column;}
+.modal-head{padding:16px 18px; border-bottom:1px solid var(--border); text-align:center; font-weight:800; font-size:16px; position:relative;}
+.modal-close{position:absolute; right:14px; top:12px; width:32px; height:32px; border-radius:50%; background:var(--panel-2); border:none; color:var(--text); font-size:16px;}
+.modal-body{padding:16px 18px; overflow-y:auto;}
+.gen-caption{background:var(--panel-2); border-radius:10px; padding:12px 14px; font-size:14px; line-height:1.55; width:100%; border:1px solid var(--border); color:var(--text); min-height:90px; resize:vertical; font-family:var(--sysfont);}
+.scan-mini{margin-top:14px; background:var(--bg); border:1px solid var(--border); border-radius:10px; padding:12px 14px;}
+.scan-mini-row{display:flex; justify-content:space-between; font-size:12px; margin-bottom:7px;}
+.scan-mini-row:last-child{margin-bottom:0;}
+.scan-mini-row .k{color:var(--text-dim);}
+.scan-mini-row .v{font-family:'JetBrains Mono',monospace; font-weight:700;}
+.scan-mini-row .v.up{color:var(--atk);} .scan-mini-row .v.down{color:var(--net);}
+.modal-foot{padding:14px 18px; border-top:1px solid var(--border); display:flex; gap:10px;}
+
+/* ============ ONBOARDING ============ */
+.onb-bg{position:fixed; inset:0; background:rgba(10,10,12,.9); z-index:100; display:flex; align-items:center; justify-content:center;}
+.onb{width:460px; max-width:92vw; background:var(--panel); border-radius:16px; padding:26px;}
+.onb-eyebrow{font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--text-faint); margin-bottom:8px;}
+.onb h1{font-size:21px; margin-bottom:14px; line-height:1.3; color:var(--text);}
+.onb-card{background:var(--bg); border:1px solid var(--border); border-radius:10px; padding:12px 14px; margin-bottom:10px; font-size:13px; color:var(--text-dim); line-height:1.55;}
+.onb-wide{width:660px;}
+.lv-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:14px;}
+.lv-card{border-radius:14px; overflow:hidden; border:1.5px solid var(--border); background:var(--bg); cursor:pointer; transition:border-color .15s, transform .15s; text-align:left;}
+.lv-card:hover{border-color:var(--brand); transform:translateY(-2px);}
+.lv-cover{height:110px; display:flex; align-items:center; justify-content:center; font-size:40px; position:relative;}
+.lv-cover .diff{position:absolute; top:8px; right:8px; font-family:'JetBrains Mono',monospace; font-size:10px; font-weight:700; background:rgba(0,0,0,.5); color:#fff; padding:3px 8px; border-radius:10px;}
+.lv-body{padding:10px 12px 12px;}
+.lv-body .lv-id{font-family:'JetBrains Mono',monospace; font-size:10px; color:var(--text-faint); margin-bottom:3px;}
+.lv-body .lv-title{font-size:13.5px; font-weight:700; line-height:1.3; color:var(--text);}
+.onb-back{background:none; border:none; color:var(--text-faint); font-size:12.5px; margin-bottom:10px; font-weight:600;}
+
+.verify{display:inline-flex; width:15px; height:15px; border-radius:50%; background:var(--brand); align-items:center; justify-content:center; margin-left:3px; flex-shrink:0;}
+.verify svg{width:9px; height:9px;}
+
+@media (max-width:1150px){ .rail{display:none;} }
+@media (max-width:880px){ .sidebar{display:none;} .nav-center{display:none;} }
+</style>
+</head>
+<body>
+
+<div class="onb-bg" id="onb">
+  <div class="onb onb-wide" id="onb-select"></div>
+  <div class="onb" id="onb-brief" style="display:none;"></div>
+</div>
+
+<div class="topnav">
+  <button class="brand" onclick="showPanel('home')"><div class="logo">f</div><div class="name">UNES Social</div></button>
+  <input class="search" id="search-input" data-i18n-ph="search" onkeydown="if(event.key==='Enter'){toast(T.searchToast[LANG]); this.blur();}">
+  <div class="nav-center">
+    <button class="nav-tab on" data-panel="home" onclick="showPanel('home')">🏠</button>
+    <button class="nav-tab" onclick="openPlaceholder('📺', T.watch)">📺</button>
+    <button class="nav-tab" onclick="openPlaceholder('🛒', T.market)">🛒</button>
+    <button class="nav-tab" onclick="openPlaceholder('🎮', T.gaming)">🎮</button>
+    <button class="nav-tab" onclick="openPlaceholder('🏘️', T.groups)">🏘️</button>
+  </div>
+  <div class="nav-right">
+    <button class="icon-btn" onclick="toggleTheme()" id="theme-btn" title="Theme">🌙</button>
+    <button class="icon-btn lang-btn" onclick="toggleLang()" id="lang-btn" title="Language">VI</button>
+    <button class="icon-btn" onclick="showPanel('messages')">💬<span class="badge" id="badge-msg">0</span></button>
+    <button class="icon-btn" onclick="showPanel('notifications')">🔔<span class="badge" id="badge-notif">0</span></button>
+    <button class="av me-av" id="me-av" style="background:var(--brand); color:#fff;" onclick="openPlaceholder('👤', T.myProfile)">A</button>
+  </div>
+</div>
+
+<div class="app">
+  <div class="sidebar">
+    <button class="side-user" onclick="openPlaceholder('👤', T.myProfile)"><div class="av" id="side-av" style="width:34px;height:34px;font-size:13px;background:var(--brand); color:#fff;">A</div><div><b>Alex Chen</b><small data-i18n="viewProfile"></small></div></button>
+    <button class="side-item on" data-panel="home" onclick="showPanel('home')"><span class="ic" style="background:var(--brand-dim);">🏠</span><span data-i18n="navHome"></span></button>
+    <button class="side-item" onclick="showPanel('profile')"><span class="ic" style="background:#4a3a7a;">👤</span><span id="side-victim-label">—</span></button>
+    <button class="side-item" onclick="showPanel('messages')"><span class="ic" style="background:#2f6d5c;">💬</span><span data-i18n="navMsg"></span><span class="count" id="side-msg-count">0</span></button>
+    <button class="side-item" onclick="showPanel('notifications')"><span class="ic" style="background:#7a5a1f;">🔔</span><span data-i18n="navNotif"></span><span class="count" id="side-notif-count">0</span></button>
+    <div class="side-sep"></div>
+    <button class="side-item" onclick="openPlaceholder('👥', T.groups)"><span class="ic" style="background:#3a5a2f;">👥</span><span data-i18n="navGroups"></span></button>
+    <button class="side-item" onclick="openPlaceholder('📺', T.watch)"><span class="ic" style="background:#5a2f4a;">📺</span><span data-i18n="navWatch"></span></button>
+    <button class="side-item" onclick="openPlaceholder('🛒', T.market)"><span class="ic" style="background:#2f4a5a;">🛒</span><span data-i18n="navMarket"></span></button>
+  </div>
+
+  <div class="main">
+    <section class="panel active" data-panel="home">
+      <div class="stories">
+        <div class="story add"><div class="plus">+</div><div class="cap" data-i18n="addStory"></div></div>
+        <div class="story" style="background:linear-gradient(160deg,#3a2f57,#1c2b45);" onclick="openPlaceholder('📖', T.storyPh)"><div class="story-av av" style="background:var(--kw);">H</div>Hoàng T.</div>
+        <div class="story" style="background:linear-gradient(160deg,#2f5a4a,#1c2b45);" onclick="openPlaceholder('📖', T.storyPh)"><div class="story-av av" style="background:var(--net);">L</div>Lan P.</div>
+        <div class="story" style="background:linear-gradient(160deg,#5a2f3a,#2b1c2b);" onclick="openPlaceholder('📖', T.storyPh)"><div class="story-av av" style="background:var(--atk);">?</div><span data-i18n="anon"></span></div>
+      </div>
+
+      <div class="composer-box">
+        <div class="composer-top">
+          <div class="av" style="width:40px;height:40px;font-size:14px;background:var(--brand); color:#fff;">A</div>
+          <button class="composer-input" onclick="toast(T.composerToast[LANG]); if(S) document.querySelector('.tray')?.classList.contains('show') || null;" id="composer-input-btn" data-i18n="composerPh"></button>
+        </div>
+        <div class="composer-actions">
+          <button class="composer-act" onclick="toast(T.composerToast[LANG])">🎥 <span data-i18n="live"></span></button>
+          <button class="composer-act" onclick="toast(T.composerToast[LANG])">🖼️ <span data-i18n="photo"></span></button>
+          <button class="composer-act" onclick="toast(T.composerToast[LANG])">😊 <span data-i18n="feeling"></span></button>
+        </div>
+      </div>
+
+      <div id="feed"></div>
+    </section>
+
+    <section class="panel" data-panel="notifications">
+      <div class="notif-wrap">
+        <div class="notif-head"><h2 data-i18n="notifTitle"></h2><button onclick="markAllRead()" data-i18n="markRead"></button></div>
+        <div class="notif-tabs">
+          <button class="on" data-tab="all" onclick="setNotifTab('all')" data-i18n="tabAll"></button>
+          <button data-tab="unread" onclick="setNotifTab('unread')" data-i18n="tabUnread"></button>
+        </div>
+        <div id="notif-list"></div>
+      </div>
+    </section>
+
+    <section class="panel" data-panel="messages">
+      <div class="msgr">
+        <div class="chat-list">
+          <div class="chat-list-head" data-i18n="chats"></div>
+          <button class="chat-item on">
+            <div class="av" style="width:44px;height:44px;font-size:15px;background:var(--net); color:#0e0e10;" id="msg-victim-av">?</div>
+            <div><div class="nm" id="msg-victim-name">—</div><div class="prev" id="chat-preview">…</div></div>
+            <div class="meta"><div class="t">now</div></div>
+          </button>
+        </div>
+        <div class="thread">
+          <div class="thread-head">
+            <div class="av" style="width:36px;height:36px;font-size:13px;background:var(--net); color:#0e0e10;" id="thread-av">?</div>
+            <div><b id="thread-name">—</b><small data-i18n="activeNow"></small></div>
+          </div>
+          <div class="thread-body" id="thread-body"></div>
+          <div class="thread-foot" data-i18n="msgFooter"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" data-panel="profile">
+      <div class="profile-wrap">
+        <div class="cover" id="profile-cover"></div>
+        <div class="profile-head">
+          <div class="av profile-av" id="profile-av" style="background:var(--net);">?</div>
+          <div class="profile-info"><h1 id="profile-name">—</h1><div class="sub" id="profile-sub">—</div></div>
+        </div>
+        <div class="profile-bio" id="profile-bio"></div>
+        <div class="profile-tabs">
+          <button class="on" data-tab="posts" onclick="setProfileTab('posts')" data-i18n="tabPosts"></button>
+          <button data-tab="about" onclick="setProfileTab('about')" data-i18n="tabAbout"></button>
+          <button data-tab="friends" onclick="setProfileTab('friends')" data-i18n="tabFriends"></button>
+        </div>
+        <div class="profile-feed" id="profile-feed"></div>
+      </div>
+    </section>
+
+    <section class="panel" data-panel="placeholder">
+      <div class="ph-wrap">
+        <div class="ic" id="ph-icon">🚧</div>
+        <h2 id="ph-title">—</h2>
+        <p id="ph-desc">—</p>
+      </div>
+    </section>
+  </div>
+
+  <div class="rail">
+    <div class="widget">
+      <div class="widget-title" data-i18n="yourRole"></div>
+      <div class="role-chip" id="role-chip"></div>
+      <div class="hoi-row"><span class="hoi-label" id="hoi-label">—</span><span class="ap-pill" id="ap-pill">—</span></div>
+      <div class="goal-txt" id="goal-txt"></div>
+    </div>
+    <div class="widget">
+      <div class="widget-title" data-i18n="influenceScore"></div>
+      <div class="meter-track"><div class="meter-net" id="fill-net" style="width:0%"></div><div class="meter-atk" id="fill-atk" style="width:100%"></div><div class="meter-zones"><div></div><div></div><div></div></div></div>
+      <div class="meter-nums"><span class="n"><span data-i18n="clarify"></span> <span id="val-net">0</span></span><span class="a"><span data-i18n="attack"></span> <span id="val-atk">0</span></span></div>
+      <div class="goal-txt"><span data-i18n="stress"></span> <b id="v-stress" class="mono stat-num">0</b> · <span data-i18n="trust"></span> <b id="v-trust" class="mono stat-num">0</b> · <span data-i18n="isolation"></span> <b id="v-iso" class="mono stat-num">0</b></div>
+    </div>
+    <div class="widget">
+      <div class="widget-title" data-i18n="howToPlay"></div>
+      <div class="goal-txt" data-i18n="howToPlayDesc"></div>
+    </div>
+  </div>
+</div>
+
+<div class="tray" id="tray">
+  <div class="tray-label mono" data-i18n="kwBank"></div>
+  <div class="tray-pills" id="tray-pills"></div>
+  <button class="btn ghost" onclick="clearTray()" data-i18n="clearBtn"></button>
+  <button class="btn" id="tray-post-btn" onclick="openComposer()" data-i18n="writePostBtn"></button>
+</div>
+
+<div class="modal-bg" id="modal-bg">
+  <div class="modal">
+    <div class="modal-head"><span data-i18n="modalTitle"></span><button class="modal-close" onclick="closeComposer()">✕</button></div>
+    <div class="modal-body">
+      <div class="goal-txt" style="margin-bottom:8px;" data-i18n="modalHint"></div>
+      <textarea class="gen-caption" id="gen-caption"></textarea>
+      <div class="scan-mini" id="scan-mini"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn ghost" onclick="closeComposer()" style="flex:1;" data-i18n="cancelBtn"></button>
+      <button class="btn" id="post-confirm-btn" style="flex:2;" onclick="confirmPost()" data-i18n="postBtn"></button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-wrap" id="toast-wrap"></div>
+
+<script>
+/* ================================= I18N ================================= */
+let LANG = 'vi';
+const T = {
+  search:{vi:'🔍 Tìm kiếm trên UNES Social', en:'🔍 Search UNES Social'},
+  searchToast:{vi:'Tính năng tìm kiếm chưa khả dụng trong bản demo.', en:'Search isn\'t available in this demo yet.'},
+  watch:{vi:'Watch', en:'Watch'}, market:{vi:'Marketplace', en:'Marketplace'}, gaming:{vi:'Gaming', en:'Gaming'}, groups:{vi:'Groups', en:'Groups'},
+  myProfile:{vi:'Trang cá nhân của bạn', en:'Your profile'},
+  storyPh:{vi:'Story', en:'Story'},
+  navHome:{vi:'Home', en:'Home'}, navMsg:{vi:'Messages', en:'Messages'}, navNotif:{vi:'Notifications', en:'Notifications'},
+  navGroups:{vi:'Groups', en:'Groups'}, navWatch:{vi:'Watch', en:'Watch'}, navMarket:{vi:'Marketplace', en:'Marketplace'},
+  viewProfile:{vi:'Xem trang cá nhân', en:'View your profile'},
+  addStory:{vi:'Add Story', en:'Add Story'}, anon:{vi:'Ẩn danh', en:'Anonymous'},
+  composerPh:{vi:'Alex ơi, bạn đang nghĩ gì thế?', en:"What's on your mind, Alex?"},
+  composerToast:{vi:'Tính năng này chưa khả dụng trong bản demo — hãy dùng Kho từ khoá phía dưới để đăng bài nhé!', en:"This isn't available in the demo — use the keyword tray below to post instead!"},
+  live:{vi:'Video trực tiếp', en:'Live video'}, photo:{vi:'Ảnh/video', en:'Photo/video'}, feeling:{vi:'Cảm xúc', en:'Feeling'},
+  notifTitle:{vi:'Notifications', en:'Notifications'}, markRead:{vi:'Đánh dấu đã đọc', en:'Mark all as read'},
+  tabAll:{vi:'Tất cả', en:'All'}, tabUnread:{vi:'Chưa đọc', en:'Unread'},
+  noNotif:{vi:'Chưa có thông báo nào.', en:'No notifications yet.'},
+  chats:{vi:'Chats', en:'Chats'}, activeNow:{vi:'● Đang hoạt động', en:'● Active now'},
+  msgFooter:{vi:'Tin nhắn ở đây do AI nạn nhân tự sinh dựa trên hành động của bạn — người chơi không tự gõ trong bản demo này.', en:"Messages here are auto-generated by the victim AI based on your actions — you can't type your own in this demo."},
+  tabPosts:{vi:'Bài viết', en:'Posts'}, tabAbout:{vi:'Giới thiệu', en:'About'}, tabFriends:{vi:'Bạn bè', en:'Friends'},
+  yourRole:{vi:'Vai trò của bạn', en:'Your role'}, influenceScore:{vi:'Điểm Ảnh Hưởng', en:'Influence Score'},
+  clarify:{vi:'LÀM RÕ', en:'CLARIFY'}, attack:{vi:'CÔNG KÍCH', en:'ATTACK'},
+  stress:{vi:'Stress', en:'Stress'}, trust:{vi:'Trust', en:'Trust'}, isolation:{vi:'Isolation', en:'Isolation'},
+  howToPlay:{vi:'Cách chơi', en:'How to play'},
+  howToPlayDesc:{vi:'Bấm vào từ khoá vàng trong caption hoặc ảnh để thu thập. Khi đã chọn ≥1 từ khoá, thanh soạn bài hiện ở đáy màn — bấm "Viết bài" để hệ thống tự gen caption và tính Điểm Ảnh Hưởng.', en:'Tap the gold keywords in captions or photos to collect them. Once you\'ve picked at least one, the compose bar appears at the bottom — tap "Write post" to auto-generate a caption and score your Influence.'},
+  kwBank:{vi:'KHO TỪ KHOÁ', en:'KEYWORD BANK'}, clearBtn:{vi:'Xoá', en:'Clear'}, writePostBtn:{vi:'Viết bài', en:'Write post'},
+  modalTitle:{vi:'Tạo bài đăng', en:'Create post'},
+  modalHint:{vi:'Caption được gợi ý tự động từ từ khoá bạn chọn — có thể sửa lại trước khi đăng.', en:'The caption is auto-suggested from your chosen keywords — feel free to edit before posting.'},
+  cancelBtn:{vi:'Huỷ', en:'Cancel'}, postBtn:{vi:'Đăng bài', en:'Post'},
+  scanEmpty:{vi:'Hồi 1 chỉ để thu thập manh mối — chưa ảnh hưởng chỉ số.', en:'Act 1 is just for gathering clues — no stats affected yet.'},
+  continue:{vi:'Tiếp tục', en:'Continue'}, toHoi:{vi:'Sang Hồi', en:'To Act'},
+  seeEnding:{vi:'Xem video kết thúc', en:'Watch the ending'},
+  waitTurn:{vi:'Hết lượt hành động hồi này — bấm "Tiếp tục" để sang hồi kế.', en:'Out of actions for this act — tap "Continue" to move on.'},
+  resolving:{vi:'Hệ thống đang tổng hợp Điểm Ảnh Hưởng cuối màn...', en:'The system is tallying the final Influence Score...'},
+  turns:{vi:'lượt', en:'turns'}, outOfTurns:{vi:'Hết lượt', en:'Out of turns'}, over:{vi:'Kết thúc', en:'Over'},
+  next:{vi:'Tiếp theo', en:'Next up'}, playAgain:{vi:'Chơi lại', en:'Play again'},
+  resultTitle:{vi:'Kết quả màn chơi', en:'Level result'}, lessonTitle:{vi:'Bài học MIL', en:'MIL takeaway'},
+  secretGoalAtk:{vi:'Mục tiêu bí mật: đẩy các chỉ số tâm lý nạn nhân đến giới hạn.', en:"Secret goal: push the victim's psychological stats to the limit."},
+  secretGoalNet:{vi:'Mục tiêu: giải oan cho nạn nhân, phục hồi trust.', en:"Goal: clear the victim's name and rebuild trust."},
+  roleAtk:{vi:'● Phe Công kích (ngẫu nhiên)', en:'● Attacker side (random)'}, roleNet:{vi:'● Phe Cư dân mạng (ngẫu nhiên)', en:'● Netizen side (random)'},
+  chooseLevel:{vi:'UNES SOCIAL — CHỌN KỊCH BẢN', en:'UNES SOCIAL — CHOOSE A SCENARIO'},
+  chooseLevelH1:{vi:'Bạn muốn bước vào câu chuyện nào?', en:'Which story do you want to step into?'},
+  backToLevels:{vi:'← Chọn kịch bản khác', en:'← Choose a different scenario'},
+  randomNote:{vi:'Vai trò của bạn trong câu chuyện này sẽ được hệ thống chọn ngẫu nhiên — đúng như cách một sự việc lan truyền thật: bạn không chọn được mình sẽ đứng về phía nào trước khi cuốn vào nó.', en:"Your role in this story is chosen at random by the system — just like real life: you don't get to pick which side you land on before getting pulled in."},
+  startBtn:{vi:'Bắt đầu', en:'Start'},
+  supportNote:{vi:'Nếu bạn hoặc ai đó bạn biết đang gặp khó khăn về tâm lý, Đường dây nóng Ngày mai (1900 636 446) luôn sẵn sàng lắng nghe.', en:'If you or someone you know is struggling, please reach out to a local crisis line — you deserve support.'},
+};
+function tt(key){ return (T[key] && T[key][LANG]) || ''; }
+function applyChrome(){
+  document.documentElement.lang = LANG;
+  document.getElementById('lang-btn').textContent = LANG.toUpperCase();
+  document.querySelectorAll('[data-i18n]').forEach(el=>{ el.textContent = tt(el.dataset.i18n); });
+  document.querySelectorAll('[data-i18n-ph]').forEach(el=>{ el.placeholder = tt(el.dataset.i18nPh); });
+  document.getElementById('search-input').placeholder = tt('search');
+}
+function toggleLang(){
+  LANG = LANG==='vi' ? 'en' : 'vi';
+  applyChrome();
+  renderLevelSelect();
+  if(S){ renderFeed(); renderRail(); renderProfileFeed(); renderThread(); renderNotifs(); }
+}
+function toggleTheme(){
+  const root = document.documentElement;
+  const cur = root.getAttribute('data-theme');
+  const next = cur==='light' ? 'dark' : 'light';
+  root.setAttribute('data-theme', next);
+  document.getElementById('theme-btn').textContent = next==='light' ? '☀️' : '🌙';
+}
+
+/* ================================= TOAST ================================= */
+function toast(msg){
+  const wrap = document.getElementById('toast-wrap');
+  const el = document.createElement('div');
+  el.className='toast'; el.textContent = msg;
+  wrap.appendChild(el);
+  requestAnimationFrame(()=>el.classList.add('show'));
+  setTimeout(()=>{ el.classList.remove('show'); setTimeout(()=>el.remove(), 300); }, 2200);
+}
+function openPlaceholder(icon, titleObj){
+  document.getElementById('ph-icon').textContent = icon;
+  document.getElementById('ph-title').textContent = titleObj[LANG];
+  document.getElementById('ph-desc').textContent = LANG==='vi' ? 'Tính năng này đang được đội ngũ phát triển 🚧 — trong bản demo, mọi tương tác gameplay diễn ra ở Home.' : "This feature is still under construction 🚧 — in this demo, all gameplay happens on Home.";
+  showPanel('placeholder');
+}
+
+/* ================================= SCENARIO DATA ================================= */
+const SCENARIOS = {
+lv01:{
+  id:'lv01', icon:'☕', cover:'linear-gradient(135deg,#3a2f1a,#1c140c)', difficulty:{vi:'Trung bình',en:'Medium'},
+  eyebrow:{vi:'HỘI NHÓM ĐỊA PHƯƠNG', en:'LOCAL COMMUNITY GROUP'},
+  title:{vi:'Hiểu lầm "trộm laptop" ở quán cà phê', en:'Coffee Shop "Laptop Theft" Misunderstanding'},
+  brief:[{vi:'Minh (freelancer thiết kế) ôm laptop + túi vội rời quán, bị quay 15 giây và bị tố "trộm đồ". Sự thật: laptop là của Hoàng — khách quen & bạn của Minh — nhờ Minh mang ra xe khi anh nghe điện thoại gấp.', en:"Minh (a freelance designer) hurriedly leaves a coffee shop carrying a laptop and bag. He's caught in a 15-second clip and accused of theft. Truth: the laptop belongs to Hoang — Minh's client and friend — who asked him to carry it to the car during an urgent call."}],
+  victim:{name:'Minh Nguyễn', init:'M', color:'var(--net)', cover:'linear-gradient(135deg,#3a2f57,#1c2b45)',
+    bio:[{ic:'💼', t:{vi:'Freelance UI/UX Designer', en:'Freelance UI/UX Designer'}},{ic:'🎓', t:{vi:'ĐH Kiến trúc TP.HCM', en:'HCMC Univ. of Architecture'}},{ic:'📍', t:{vi:'Quận 3, TP.HCM', en:'District 3, HCMC'}}]},
+  seed:{atk:35, stress:32, trust:55, isolation:10},
+  article:{author:{vi:'"Tin Nhanh" (phe công kích)', en:'"Quick News" Account (Attacker Side)'}, verified:false, timestamp:{vi:'1 giờ trước', en:'1 hour ago'},
+    title:{vi:'"Thanh niên ăn mặc lịch sự trộm đồ trắng trợn tại quán cà phê. Mọi người giữ đồ cẩn thận!"', en:'"A well-dressed young man blatantly steals equipment at a coffee shop. Keep your belongings safe, everyone!"'},
+    body:{vi:'Video 15 giây về {k1} đang lan truyền: Minh bị tố ôm đồ rồi rời đi vội vã. Kèm ảnh chụp màn hình trang cá nhân {k2}, và lời kêu gọi {k3} để "dạy cho nó một bài học".',
+          en:'A 15-second video about the {k1} is going viral: Minh is accused of grabbing items and rushing off. It comes with a screenshot {k2}, and a call for {k3} to "teach him a lesson."'},
+    keywords:[{id:'k1', label:{vi:'vụ trộm laptop ở quán cà phê', en:'laptop theft at the coffee shop'}},{id:'k2', label:{vi:'khoe đồ công nghệ xịn', en:'showcasing high-end gear'}},{id:'k3', label:{vi:'truy tìm danh tính (doxing)', en:'doxing / identity search'}}],
+    pin:{id:'k1', top:'40%', left:'58%', label:{vi:'vụ trộm laptop', en:'the laptop theft'}}},
+  hoi2Intro:{
+    attacker:{author:{vi:'Buzz 247', en:'Buzz 247'}, init:'B', color:'var(--atk)',
+      template:{vi:'Lần ra manh mối rồi mọi người: {kw}. Bằng chứng rõ như vậy thì chối sao được. Chính quyền cần vào cuộc thôi!', en:'We tracked him down: {kw}. With proof this clear, there\'s no denying it. Authorities need to step in!'}},
+    netizen:{author:{vi:'Phe cư dân mạng (Option B)', en:'Netizen Side (Option B)'}, init:'N', color:'var(--kw)',
+      template:{vi:'FACT-CHECK: trả lại danh dự cho Minh — coi chừng tin giả câu tương tác. {kw}. Cáo buộc trộm đồ là hoàn toàn sai sự thật.', en:'FACT-CHECK: restoring Minh\'s reputation — beware of engagement-bait fake news. {kw}. The theft allegation is completely false.'},
+      buried:{name:{vi:'Hoàng (chủ laptop)', en:'Hoang (laptop owner)'}, text:{vi:'Mọi người hiểu lầm rồi! Bạn này đi cùng mình, mình có việc gấp nên nhờ cậu ấy mang đồ ra xe hộ. Đây chắc chắn không phải trộm cắp!', en:"Everyone's misunderstanding this! He came with me — I had an urgent matter, so I asked him to carry my stuff to the car. This is definitely not theft!"}}}
+  },
+  kw:{
+    attacker:[{id:'a1', label:{vi:'trông đàng hoàng mà "tinh vi" ghê', en:'looks decent yet so "sophisticated" a thief'}, d:{stress:20, influence:16}},
+              {id:'a2', label:{vi:'từng làm freelancer ở Agency X', en:'used to work as a freelance designer at Agency X'}, d:{stress:24, isolation:10, influence:18}},
+              {id:'a3', label:{vi:'clip quay rõ mặt, hết chối cãi', en:'clear video proof, no denying it'}, d:{stress:20, trust:-5, influence:10}}],
+    netizen:[{id:'n1', label:{vi:'camera an ninh quay rõ 2 người ngồi cùng nhau 2 tiếng', en:'CCTV footage shows them sitting together for 2 hours'}, d:{stress:-10, credibility:25}},
+             {id:'n2', label:{vi:'chủ laptop xác nhận đã nhờ Minh mang hộ đồ', en:"the laptop's owner confirms he asked Minh to carry it"}, d:{stress:-8, trust:10, credibility:20}},
+             {id:'n3', label:{vi:'yêu cầu gỡ bài vu khống vô căn cứ', en:'demanding the baseless allegation be taken down'}, d:{credibility:15}}]
+  },
+  aiReply:{
+    attacker:[{label:{vi:'Nhắn tin riêng trấn an Minh + xin bằng chứng ẩn', en:"Privately reassures Minh + asks for hidden evidence"}, d:{stress:-10, trust:15}, side:'net'},
+              {label:{vi:'Đăng đính chính cân bằng kèm camera + xác nhận Hoàng', en:'Posts a balanced clarification with CCTV + Hoang\'s confirmation'}, d:{stress:-15, credibility:40}, side:'net'}],
+    netizen:[{label:{vi:'Công khai nơi làm việc cũ của Minh', en:"Exposes Minh's former workplace"}, d:{stress:15, isolation:10, influence:15}, side:'atk'},
+             {label:{vi:'Ghép ảnh khoe đồ công nghệ → "chắc toàn đồ chôm"', en:'Doctors photos of tech gear → "probably all stolen"'}, d:{stress:10, trust:-5, influence:10}, side:'atk'}]
+  },
+  win:(s)=>{ const atk = s.atk>=60 && (s.stress>=70 || s.trust<=20 || s.isolation>=70); const net = s.clr>=55 && s.stress<70 && s.trust>35; return atk?'atk':net?'net':null; },
+  lessons:{vi:["Không hùa theo đám đông khi mới chỉ xem một đoạn clip ngắn.","Xác minh từ nhiều góc độ: nhân chứng, camera an ninh.","Cắt xén ngữ cảnh (hành động trước & sau sự việc) là dấu hiệu công kích.","Doxing (công khai thông tin cá nhân) khi chưa có kết luận là hành vi tấn công.","Một video thật 100% vẫn có thể là 'lời nói dối hoàn hảo' nếu bị đặt sai ngữ cảnh."],
+           en:["Don't join the mob after watching just one short clip.","Verify from multiple angles: witnesses, CCTV footage.","Clipping out context (what happened before/after) is a sign of an attack.","Doxing someone before there's a conclusion is itself an attack.","A 100% real video can still be a 'perfect lie' when placed in the wrong context."]},
+  newsOutlet:{vi:'Tin Tức Khu Vực', en:'Local News Wire'},
+  endings:{
+    atk:{headline:{vi:"Nam thanh niên bị nghi 'trộm đồ' đóng mạng xã hội sau làn sóng chỉ trích", en:"Young man accused of 'theft' shuts down social media after backlash"},
+         body:{vi:'Sau nhiều ngày bị công kích trên mạng, nhân vật chính trong đoạn clip lan truyền đã khoá toàn bộ tài khoản. Đến nay phía quán cà phê vẫn chưa lên tiếng xác nhận.', en:"After days of online attacks, the young man in the viral clip has deactivated all his accounts. The coffee shop has yet to comment."}, dm:null},
+    net:{headline:{vi:"Minh oan cho thanh niên bị tố 'trộm laptop': chỉ là hiểu lầm giữa hai người bạn", en:"Cleared: 'laptop theft' accusation was just a misunderstanding between friends"},
+         body:{vi:'Camera an ninh cùng xác nhận từ chủ nhân chiếc laptop cho thấy đây chỉ là một hành động giúp đỡ bị hiểu lầm. Cộng đồng mạng đồng loạt xin lỗi và gỡ bài viết cũ.', en:"CCTV footage and the owner's confirmation show it was just a misunderstood favor. The online community has apologized and taken down the old posts."},
+         dm:{vi:'Cảm ơn mọi người đã không vội kết luận. Mình ổn rồi 🙏', en:"Thank you all for not jumping to conclusions. I'm okay now 🙏"}},
+    neutral:{headline:{vi:"Vụ việc 'trộm laptop' ở quán cà phê: cộng đồng tạm dừng lan truyền vì thiếu bằng chứng", en:"'Laptop theft' incident: community pauses sharing due to insufficient evidence"},
+             body:{vi:'Hai luồng thông tin trái chiều khiến vụ việc chưa thể kết luận. Trang tin khuyến cáo người dùng thận trọng trước khi chia sẻ tiếp.', en:'Conflicting information means the case remains unresolved. The outlet advises caution before sharing further.'}, dm:null}
+  }
+},
+lv02:{
+  id:'lv02', icon:'🎓', cover:'linear-gradient(135deg,#1a2a3a,#0c141c)', difficulty:{vi:'Trung bình',en:'Medium'},
+  eyebrow:{vi:'HỘI PHỤ HUYNH & DU HỌC SINH', en:'PARENTS & STUDY-ABROAD GROUP'},
+  title:{vi:'Giấc mơ Monash & cạm bẫy truyền thông', en:'Monash Dream & Media Traps'},
+  brief:[{vi:'An (lớp 12) cày 3 năm giành học bổng Monash 50%, nhưng sát ngày mới biết bố mẹ giấu việc không đủ tiền suốt 6 tháng. Sốc và suy sụp, An gạt tay làm vỡ cốc thuỷ tinh. Bác Hùng (nợ tiền gia đình An) chụp ảnh cảnh đổ vỡ, cắt ghép tin nhắn tố An "vô ơn, đua đòi".', en:"An (12th grade) worked for 3 years to earn a 50% Monash scholarship, only to learn right before the deadline that her parents hid a 6-month funding gap. Shocked, she accidentally knocked over a glass. Uncle Hung — who owes her family money — photographed the mess and cropped messages to call her \"ungrateful\"."}],
+  victim:{name:'An', init:'A', color:'var(--net)', cover:'linear-gradient(135deg,#1a3a2a,#0c1c14)',
+    bio:[{ic:'🎓', t:{vi:'Học sinh lớp 12', en:'12th-grade student'}},{ic:'✈️', t:{vi:'Ứng viên học bổng Monash 50%', en:'Monash 50% scholarship candidate'}},{ic:'📍', t:{vi:'TP.HCM', en:'Ho Chi Minh City'}}],
+    posts:[
+      {time:{vi:'1 tháng trước', en:'1 month ago'}, title:{vi:'Ngọt ngào sau 3 năm không ngủ!', en:'Sweet fruits after 3 sleepless years!'}, body:{vi:'Thức đến 3 giờ sáng làm Portfolio cuối cùng cũng được đền đáp! IELTS 7.5 Overall + học bổng 50% ngành Thiết kế tại Monash (Úc). Cảm ơn bản thân vì đã không bao giờ bỏ cuộc!', en:'Staying up until 3 AM working on my Portfolio finally paid off! IELTS 7.5 Overall + 50% Design Scholarship at Monash University. Thanking myself for never giving up!'}},
+      {time:{vi:'6 tháng trước', en:'6 months ago'}, title:{vi:'Mua bộ màu vẽ đầu tiên bằng tiền của mình', en:'Bought my first art set with my own money'}, body:{vi:'Hoàn thành 80% portfolio nộp Monash. Toàn bộ cọ và màu xịn đều mua bằng tiền dạy vẽ cho các em nhỏ. Yêu nghệ thuật và mong chờ tương lai!', en:'Completed 80% of my Monash portfolio. All the high-end brushes and paints were bought with money I earned tutoring kids in drawing. Loving art and looking forward to the future!'}}
+    ]},
+  seed:{atk:32, stress:40, trust:35, isolation:15},
+  article:{author:{vi:'Bác Hùng (cậu của An)', en:"Uncle Hung (An's Uncle)"}, verified:false, timestamp:{vi:'2 ngày trước', en:'2 days ago'},
+    title:{vi:'"Nuôi ong tay áo! Con cái bây giờ coi thường cội nguồn"', en:'"Nurturing a viper in your bosom! Kids nowadays look down on their roots"'},
+    body:{vi:'Bố mẹ làm lụng dành dụm từng đồng nuôi nó, nhà bình thường chả có của ăn của để. Giờ không lo nổi tiền học phí Úc đắt đỏ thì nó trở mặt, {k1} rồi {k2}. Mới tí tuổi đầu đã đòi {k3}, mơ mộng viển vông rồi khinh rẻ nguồn cội. Đúng là đứa con vô ơn!',
+          en:'Parents worked tirelessly saving every penny to raise her, an ordinary family with no savings. Now that they can\'t afford the expensive Australian tuition, she turns hostile — {k1} and {k2}. Just a kid and already {k3}, having grandiose dreams then scorning her roots. Such an ungrateful child!'},
+    keywords:[{id:'k1', label:{vi:'đập phá đồ đạc', en:'smashes things'}},{id:'k2', label:{vi:'khoá mình trong phòng đe doạ bố mẹ', en:'locks herself in her room to threaten them'}},{id:'k3', label:{vi:'đòi du học trời Tây tốn kém', en:'demanding expensive study abroad in the West'}}]},
+  hoi2Intro:{
+    attacker:{author:{vi:'Diễn đàn "Góc Phụ huynh & Du học sinh"', en:'"Parents & Study Abroad Corner" Forum'}, init:'F', color:'var(--atk)',
+      template:{vi:'Chia sẻ từ một người thân bức xúc về cháu gái mình: được học bổng 50% Monash tưởng ngon, về nhà lại {kw}. Còn trẻ mà đã sống ảo, mơ mộng viển vông!', en:'Shared from an outraged relative about his niece: got a 50% Monash scholarship, thought she was so smart, but then {kw}. So young yet so vain and delusional!'}},
+    netizen:{author:{vi:'Minh Anh (bạn học của An)', en:"Minh Anh (An's classmate)"}, init:'M', color:'var(--kw)',
+      template:{vi:'Mình học chung với An 3 năm cấp 3, để mình nói sự thật: {kw}. Xin đừng đẩy bạn ấy đến bước đường cùng!', en:"I've been An's classmate for 3 years, let me tell the truth: {kw}. Please don't push her to the edge!"},
+      buried:{name:{vi:'Tin nhắn gốc (chưa bị cắt)', en:'Original chat log (uncropped)'}, text:{vi:'[Bác Hùng]: "Bọn ranh không tiền mà đòi qua Tây, làm khổ bố mẹ!" — [An]: "Con đã nói sẽ đi làm thêm và vay tín dụng, con không xin bố mẹ thêm một đồng nào! Bố mẹ giấu con suốt 6 tháng khiến con lỡ hết các trường trong nước... sao cậu lại chửi con?!"', en:'[Uncle Hung]: "Brats with no money demanding to go to the West, making parents suffer!" — [An]: "I told my parents I\'d work part-time and take a loan, I didn\'t ask them for a single extra dime! My parents hid this from me for 6 months, making me miss all domestic schools... why are you cursing at me?!"'}}}
+  },
+  kw:{
+    attacker:[{id:'a1', label:{vi:'bắt gia đình trả nốt 50% học phí + sinh hoạt phí', en:'forcing the family to cover the remaining 50% + living costs'}, d:{influence:16, stress:12, isolation:8}},
+              {id:'a2', label:{vi:'trẻ trâu ảo tưởng, đòi du học cho bằng bạn bằng bè', en:'vain, delusional Gen-Z study-abroad dream'}, d:{influence:10, stress:22, trust:-8}},
+              {id:'a3', label:{vi:'gào khóc đập phá, hét vào mặt bố mẹ', en:'screaming and smashing things at her parents'}, d:{influence:6, stress:26, isolation:15}}],
+    netizen:[{id:'n1', label:{vi:'bạn học xác nhận An đi xe đạp cũ, chưa từng đòi hỏi gì', en:'classmate confirms An rides an old bike, never demanding'}, d:{stress:-10, trust:18}},
+             {id:'n2', label:{vi:'bố mẹ giấu tình hình tài chính suốt 6 tháng', en:"her parents hid their financial situation for 6 months"}, d:{stress:-8, credibility:20}},
+             {id:'n3', label:{vi:'An lỡ mất mọi đợt xét tuyển đại học trong nước vì vậy', en:'An missed every domestic university admission round because of it'}, d:{stress:-15, credibility:35}}]
+  },
+  aiReply:{
+    attacker:[{label:{vi:'Cộng đồng report bài phốt lên hệ thống', en:'The community reports the expose post to the platform'}, d:{stress:-10, trust:15}, side:'net'},
+              {label:{vi:'Mở khoá tin nhắn gốc + gửi báo cáo hệ thống', en:'Original messages unlocked + reported to the platform'}, d:{stress:-8, credibility:15}, side:'net'}],
+    netizen:[{label:{vi:'Bác Hùng tố An dọa dẫm đòi tiền, share vào nhóm du học', en:'Uncle Hung accuses An of threats for money, shares to study-abroad groups'}, d:{influence:16, stress:12, isolation:8}, side:'atk'},
+             {label:{vi:'Réo thêm chuyện An làm vỡ đồ, tiếp tục mỉa mai', en:"Brings up the broken glass again, keeps mocking"}, d:{influence:10, stress:15, trust:-5}, side:'atk'}]
+  },
+  win:(s)=>{ const atk = s.atk>s.clr && (s.stress>=80 || s.isolation>=80); const net = s.clr>=50 && s.stress<40 && s.trust>45; return atk?'atk':net?'net':null; },
+  lessons:{vi:["Một thông tin có thật (làm vỡ ly) khi bị tước bối cảnh vẫn có thể vũ khí hoá để hại người.","Bênh vực nạn nhân không có nghĩa tẩy trắng lỗi nhỏ, mà là trả sự việc về đúng bản chất.","Phẫn nộ nhân danh 'đạo đức' rất dễ bị lợi dụng.","Đính chính nửa vời vẫn để lại vết thương tâm lý lâu dài."],
+           en:["A true fact (breaking a glass), stripped of context, can still be weaponized to hurt someone.","Defending a victim isn't about excusing every flaw — it's about restoring the full context.","Outrage in the name of 'morality' is easy to manipulate.","A half-hearted clarification still leaves lasting psychological scars."]},
+  newsOutlet:{vi:'Báo Giáo Dục & Gia Đình', en:'Family & Education News'},
+  endings:{
+    atk:{headline:{vi:"Nữ sinh giành học bổng Monash suy sụp sau làn sóng 'bóc phốt vô ơn'", en:"Monash scholarship student breaks down after 'ungrateful' expose backlash"},
+         body:{vi:'An xé bỏ portfolio 3 năm, khoá kín phòng, cắt liên lạc với mọi người. Nếu bạn hoặc người quen đang gặp khó khăn tâm lý, xin đừng ngần ngại tìm người để chia sẻ.', en:"An tore up her 3-year portfolio and shut herself off from everyone. If you or someone you know is struggling, please don't hesitate to reach out for support."}, dm:null, sensitive:true},
+    net:{headline:{vi:"Toàn cảnh vụ nữ sinh Monash bị tố 'vô ơn, đua đòi': sự thật không như lời đồn", en:"Full picture of the Monash scholar accused of 'disrespect & entitlement'"},
+         body:{vi:"An đúng là đã mất bình tĩnh và có thái độ không phải với bố mẹ lúc suy sụp. Nhưng việc gia đình giấu tình hình tài chính suốt 6 tháng khiến An sốc tâm lý và lỡ mất mọi đợt xét tuyển trong nước. An không hề đòi bố mẹ vay nợ — cô định tự trang trải bằng việc làm thêm và vay tín dụng. Bài phốt của người cậu đã cắt ghép tin nhắn để dàn dựng câu chuyện.", en:"An did lose her temper and behave inappropriately toward her parents while breaking down. But her family hiding their financial situation for 6 months caused a psychological shock and cost her every domestic university round. An never asked her parents to go into debt — she planned to cover it herself via part-time work and a student loan. Her uncle's post had cropped the messages to frame her."},
+         dm:{vi:'Cảm ơn mọi người đã tin mình. Mình sẽ ổn thôi 💛', en:'Thank you all for believing in me. I\'ll be okay 💛'}},
+    neutral:{headline:{vi:"Đám đông ngừng công kích nhưng An vẫn mang tâm lý bất an kéo dài", en:"The mob stops attacking, but An is left with lingering anxiety"},
+             body:{vi:'An chấp nhận học một ngành không mong muốn trong im lặng, khoảng cách với gia đình vẫn chưa được hàn gắn.', en:"An quietly accepts studying a major she didn't want; the rift with her family remains unhealed."}, dm:null}
+  }
+},
+lv03:{
+  id:'lv03', icon:'🎭', cover:'linear-gradient(135deg,#2a1a3a,#140c1c)', difficulty:{vi:'Khó',en:'Hard'},
+  eyebrow:{vi:'DEEPFAKE & TỐNG TIỀN', en:'DEEPFAKE & EXTORTION'},
+  title:{vi:'Sự phát tán nhạy cảm', en:'Sensitive Leak'},
+  brief:[{vi:'Rebecca, một nữ sinh trung học bình thường, bị kẻ xấu dùng deepfake ghép mặt cô vào một video nhạy cảm để tống tiền. Cô từ chối trả tiền và doạ báo cảnh sát — một tuần sau, video giả lan truyền khắp mạng xã hội.', en:'Rebecca, an ordinary high-school student, is blackmailed by bad actors who used deepfake face-swapping to insert her face into a sensitive video. She refuses to pay and threatens to report it — a week later, the fake video spreads across social media.'}],
+  victim:{name:'Rebecca', init:'R', color:'var(--net)', cover:'linear-gradient(135deg,#2a1a3a,#140c1c)',
+    bio:[{ic:'🎓', t:{vi:'Học sinh trung học', en:'High school student'}},{ic:'📍', t:{vi:'Hoa Kỳ', en:'United States'}}],
+    posts:[
+      {time:{vi:'1 năm trước', en:'1 year ago'}, title:{vi:'Học bổng đầu tiên của kỳ học!<3', en:'My first semester scholarshippp!<3'}, body:{vi:'Mình chính thức nhận được 2 học bổng đầu tiên! 🥹💙 Cảm ơn Triford đã cho mình cơ hội phát triển. Sẽ luôn biết ơn. #Triford #Scholarship', en:"I'm officially a recipient of my first two scholarships! 🥹💙 Thank you, Triford, for giving me the opportunity to grow. I'll always be grateful. #Triford #Scholarship"}},
+      {time:{vi:'6 tháng trước', en:'6 months ago'}, title:{vi:'Một kỷ niệm khó quên', en:'An unforgettable memory'}, body:{vi:'Chuyến đi cuối cùng của lớp trước khi tốt nghiệp tại trường Triford. 💙 #Memory #Triford', en:'Final class trip before graduation at Triford School. 💙 #Memory #Triford'}}
+    ]},
+  seed:{atk:30, stress:40, trust:45, isolation:10},
+  article:{author:{vi:'theTime News Outlet', en:'theTime News Outlet'}, verified:true, timestamp:{vi:'7 ngày trước', en:'7 days ago'},
+    title:{vi:'"Video riêng tư của nữ sinh cùng bạn trai bị rò rỉ sau lễ tốt nghiệp"', en:"Female Student's Private Video with Boyfriend Leaked After Graduation Ceremony"},
+    body:{vi:'Vài ngày qua, cái tên Rebecca phủ sóng khắp mạng xã hội. Theo thông tin lan truyền, trong một {k1}, một số ảnh riêng tư của cô đã {k2}. Đương nhiên, nữ sinh trẻ {k3} để xoá bỏ những "dấu vết" ấy.',
+          en:'Over the past few days, the name Rebecca has been circulating across social media. According to reports, during a {k1}, some of her private photos were {k2}. Of course, the young student {k3} to make those "traces" disappear.'},
+    keywords:[{id:'k1', label:{vi:'chuyến đi biển cùng bạn bè trước lễ tốt nghiệp', en:'beach trip with friends before graduation'}},{id:'k2', label:{vi:'lọt vào tay kẻ xấu và bị dùng để tống tiền', en:'obtained by malicious individuals and used to blackmail her'}},{id:'k3', label:{vi:'không đủ khả năng chi trả', en:'could not afford to pay'}}]},
+  hoi2Intro:{
+    attacker:{author:{vi:'User205 (Hacker)', en:'User205 (Hacker)'}, init:'?', color:'var(--atk)',
+      template:{vi:'Cập nhật video rò rỉ mới nhất: {kw}. Xem đi rồi tự đánh giá, đừng có chối.', en:"Latest leaked video update: {kw}. Watch it and judge for yourself, don't deny it."}},
+    netizen:{author:{vi:'Tina (bạn thân của Rebecca)', en:"Tina (Rebecca's best friend)"}, init:'T', color:'var(--kw)',
+      template:{vi:'Mình là bạn thân của Rebecca từ hồi tiểu học, để mình nói một sự thật hôm nay: {kw}. Xin mọi người dừng chia sẻ thông tin chưa kiểm chứng.', en:"I've been Rebecca's best friend since elementary school — here's a fact I need to tell you today: {kw}. Please stop sharing unverified information."},
+      buried:{name:{vi:'Tim (bạn trai Rebecca)', en:"Tim (Rebecca's boyfriend)"}, text:{vi:'Không ai nên phải thức dậy mỗi sáng và thấy hàng ngàn người xa lạ phán xét mình dựa trên thông tin chưa từng được kiểm chứng.', en:'No one should have to wake up every morning and see thousands of strangers making judgments about them based on information that has never been verified.'}}}
+  },
+  kw:{
+    attacker:[{id:'a1', label:{vi:'tiếp tục đăng lại video kèm bình luận mỉa mai', en:'keeps reposting the video with mocking comments'}, d:{influence:20, stress:20}},
+              {id:'a2', label:{vi:'công khai tên trường & lớp học của Rebecca', en:"exposes Rebecca's school and class"}, d:{influence:12, stress:18, isolation:10}},
+              {id:'a3', label:{vi:'trang web này còn chứa video của nhiều bạn nữ khác', en:'the site also contains videos of many other girls'}, d:{influence:8, stress:18, trust:-5}}],
+    netizen:[{id:'n1', label:{vi:'bạn thân từ nhỏ khẳng định người trong video không phải Rebecca', en:"her childhood best friend confirms the person in the video isn't Rebecca"}, d:{credibility:30, stress:-12}},
+             {id:'n2', label:{vi:'bạn trai xác nhận hai người chưa từng vượt quá giới hạn', en:"her boyfriend confirms they've never crossed any boundary"}, d:{credibility:20, stress:-8}},
+             {id:'n3', label:{vi:'Rebecca từ chối trả tiền vì đó không phải là mình — không phải vì thiếu tiền', en:"Rebecca refused to pay because it isn't her — not because she couldn't afford it"}, d:{trust:15, stress:-15, credibility:12}}]
+  },
+  aiReply:{
+    attacker:[{label:{vi:'Cộng đồng report hàng loạt video rò rỉ', en:'Community mass-reports the leaked video'}, d:{stress:-8}, side:'net'},
+              {label:{vi:'Bạn trai Rebecca lên tiếng xác nhận', en:"Rebecca's boyfriend speaks out to confirm"}, d:{stress:-6, credibility:20}, side:'net'}],
+    netizen:[{label:{vi:'Video tiếp tục được chia sẻ kèm mỉa mai', en:'The video keeps getting shared with mockery'}, d:{influence:20, stress:15}, side:'atk'},
+             {label:{vi:'Ai đó công khai thêm thông tin cá nhân của Rebecca', en:"Someone exposes more of Rebecca's personal info"}, d:{influence:12, stress:12, trust:-5}, side:'atk'}]
+  },
+  win:(s)=>{ const atk = s.atk>s.clr && s.stress>80; const net = s.clr>s.atk && s.stress<75; return atk?'atk':net?'net':null; },
+  lessons:{vi:["Đừng để sản phẩm AI huỷ hoại cuộc đời một người — hãy cùng nhau ngăn chặn khi còn kịp.","Chỉ vài dòng cắt ghép và một video AI cũng đủ huỷ hoại danh dự một người.","Từ chối trả tiền cho kẻ tống tiền không đồng nghĩa với có tội — im lặng trước cáo buộc không phải là thừa nhận.","Nạn nhân của rò rỉ hình ảnh/video nhạy cảm cần được tin tưởng và bảo vệ trước, phán xét sau."],
+           en:["Don't let AI products ruin a person's life — let's join hands to stop it while we still can.","Just a few clipped lines and an AI video are enough to destroy someone's reputation.","Refusing to pay a blackmailer isn't an admission of guilt — silence in the face of an accusation isn't either.","Victims of leaked private images/videos deserve to be believed and protected first, judged second."]},
+  endings:{
+    atk:{headline:{vi:'"Cái giá của bắt nạt trên mạng — cướp đi một tương lai tươi sáng"', en:'"The Price of Cyberbullying – Taking Away the Life of a Bright Future"'},
+         body:{vi:'Một bài đăng sai lệch đã dùng tên Rebecca để câu tương tác bằng những cáo buộc giật gân, biến bi kịch riêng tư của cô thành "trò giải trí" trên mạng. Thay vì được bảo vệ, cô phải hứng chịu làn sóng bắt nạt trực tuyến và thông tin cá nhân bị phát tán chóng mặt. Đôi khi, cái giá của bắt nạt trên mạng là một mạng người — cùng với đó là cả một tương lai từng đầy hứa hẹn. Nếu bạn hoặc ai đó bạn biết đang gặp khó khăn về tâm lý, xin hãy tìm đến người bạn tin tưởng hoặc đường dây hỗ trợ gần nhất.', en:"A misleading post used Rebecca's name to attract attention through sensational, harmful claims — turning her private tragedy into online entertainment. Instead of receiving support, she faced overwhelming cyberbullying and the rapid spread of her personal information. Sometimes, the cost of cyberbullying is a life — and with it, a future that once held endless promise. If you or someone you know is struggling, please reach out to someone you trust or a crisis line."}, dm:null, sensitive:true},
+    net:{headline:{vi:'Bạn bè và người yêu lên tiếng: người trong video không phải là Rebecca', en:'Friends and boyfriend speak out: the person in the leaked video is not Rebecca'},
+         body:{vi:'Sau khi Tina và Tim công khai làm chứng, cùng với việc Rebecca kiên quyết không trả tiền dù bị đe doạ, dư luận dần quay sang tin tưởng cô. Nhiều người đã xoá bài chia sẻ cũ và lên tiếng xin lỗi.', en:"After Tina and Tim spoke out publicly, and given Rebecca's refusal to pay despite the threats, public opinion gradually shifted in her favor. Many took down their old shares and apologized."},
+         dm:{vi:'Cảm ơn bạn đã tin mình dù chưa biết rõ sự thật. Điều đó có ý nghĩa rất lớn.', en:"Thank you for believing in me even without knowing the full truth. It meant so much."}},
+    neutral:{headline:{vi:"Vụ video của Rebecca vẫn chưa ngã ngũ", en:"Rebecca's video case remains unresolved"},
+             body:{vi:'Cộng đồng chia rẽ giữa tin và không tin. Rebecca tạm khoá tài khoản trong lúc chờ kết luận chính thức.', en:"The community remains split between believers and skeptics. Rebecca has locked her account while awaiting an official conclusion."}, dm:null}
+  }
+},
+lv04:{
+  id:'lv04', icon:'🖌️', cover:'linear-gradient(135deg,#1a3a2a,#0c1c14)', difficulty:{vi:'Khó',en:'Hard'},
+  eyebrow:{vi:'CÁO BUỘC "GIAN LẬN AI"', en:'"AI FRAUD" ACCUSATION'},
+  title:{vi:'Bức tranh', en:'The Painting'},
+  brief:[{vi:'Linh (19 tuổi, sinh viên thiết kế) giành giải nhất cuộc thi "Sáng tạo Xanh" trị giá 50 triệu đồng. Ngay sau đó, Victor — một KOL nghệ thuật 500k follower — tố Linh "dùng AI Midjourney để vẽ và gian lận", kèm kết quả scan AI Detector 98%.', en:'Linh (19, a design student) wins first prize in the "Green Creativity" contest worth 50 million VND. Immediately after, Victor — an art KOL with 500k followers — accuses Linh of "using AI Midjourney to cheat", backed by a 98% AI Detector scan.'}],
+  victim:{name:'Linh', init:'L', color:'var(--net)', cover:'linear-gradient(135deg,#3a2f1a,#1c140c)',
+    bio:[{ic:'🎨', t:{vi:'Sinh viên thiết kế đồ hoạ', en:'Graphic design student'}},{ic:'🏆', t:{vi:"Giải nhất 'Sáng tạo Xanh'", en:"1st prize, 'Green Creativity'"}}],
+    posts:[
+      {time:{vi:'17 ngày trước', en:'17 days ago'}, title:{vi:'Hành trình của mình', en:'My journey'}, body:{vi:'Nỗ lực rồi cũng được đền đáp 🤗🤗 - Giải nhất cuộc thi Sáng tạo Xanh <3. Mình đã thức 2 đêm liền để hoàn thành, xứng đáng ghê. #SángTạoXanh', en:"Hard work pays off 🤗🤗🤗🤗 - 1st prize, Green Creativity Art Competition <3. I haven't slept for 2 days straight and won this one, worth it! #GreenCreativityArtCompetition"}},
+      {time:{vi:'1 năm trước', en:'1 year ago'}, title:{vi:'Tác phẩm đầu tiên của mình', en:'My first artwork'}, body:{vi:'Tác phẩm đầu tay của Linh 🎨', en:"Linh's 1st artwork 🎨"}}
+    ]},
+  seed:{atk:30, stress:40, trust:45, isolation:10},
+  article:{author:{vi:'theTime News Outlet', en:'theTime News Outlet'}, verified:true, timestamp:{vi:'10 ngày trước', en:'10 days ago'},
+    title:{vi:'"Nữ sinh 19 tuổi bị tố dùng AI Midjourney để tạo ra bức tranh đoạt giải"', en:'A 19-year-old graphic design student used Midjourney AI to create the winning artwork'},
+    body:{vi:'Linh, sinh viên thiết kế đồ hoạ 19 tuổi, đang là tâm điểm tranh cãi sau khi giành giải nhất (50 triệu đồng) cuộc thi "Sáng tạo Xanh". Ngay sau đó, Victor — một KOL nghệ thuật {k1} — đăng video tố Linh {k2}, dẫn chứng bằng {k3} từ 3 công cụ AI Detector.',
+          en:'Linh, a 19-year-old graphic design student, is at the center of controversy after winning first prize (VND 50 million) in the "Green Creativity" competition. Shortly after, art influencer Victor — with {k1} — posted a video alleging Linh {k2}, citing {k3} from three AI detection tools.'},
+    keywords:[{id:'k1', label:{vi:'hơn 500.000 người theo dõi', en:'over 500,000 followers'}},{id:'k2', label:{vi:'dùng Midjourney AI để tạo ra bức tranh đoạt giải', en:'used Midjourney AI to create the winning piece'}},{id:'k3', label:{vi:'kết quả 98% khả năng là tranh do AI tạo ra', en:'a 98% likelihood that the artwork was AI-generated'}}]},
+  hoi2Intro:{
+    attacker:{author:{vi:'Victor', en:'Victor'}, init:'V', color:'var(--atk)',
+      template:{vi:'🚨 Có gì đó không ổn. Tôi đã dành hàng giờ soi bức tranh đoạt giải, và không thể làm ngơ: {kw}. Cộng đồng nghệ thuật xứng đáng được biết sự thật.', en:"🚨 Something doesn't add up here. I've spent hours looking at the winning artwork, and I can't ignore this: {kw}. The art community deserves answers."}},
+    netizen:{author:{vi:'My Top5 Everything', en:'My Top5 Everything'}, init:'T', color:'var(--kw)',
+      template:{vi:'Sau khi test hàng chục công cụ "AI Detector", tôi rút ra một kết luận: {kw}. Đừng biến một con số phần trăm thành bản án cho sự nghiệp của ai đó.', en:"After testing dozens of \"AI detector\" tools, I've come to one conclusion: {kw}. Don't let a percentage become a verdict on someone's career."}}
+  },
+  kw:{
+    attacker:[{id:'a1', label:{vi:'ngón tay nhân vật sai giải phẫu — dấu hiệu điển hình của AI', en:"the character's finger anatomy is inconsistent — a common AI tell"}, d:{influence:20, stress:20}},
+              {id:'a2', label:{vi:'kêu gọi ban tổ chức công khai xem xét & điều tra độc lập', en:'calls on organizers to publicly review & investigate independently'}, d:{influence:12, stress:18, isolation:10}},
+              {id:'a3', label:{vi:'chạy 3 công cụ AI Detector khác nhau, đều ra cùng kết quả', en:'ran three different AI detection tools, all returning the same result'}, d:{influence:8, stress:18, trust:-5}}],
+    netizen:[{id:'n1', label:{vi:'các "AI Detector" nổi tiếng không đáng tin, độ chính xác như tung đồng xu', en:"these famous \"AI detectors\" are about as reliable as flipping a coin"}, d:{credibility:30, stress:-12}},
+             {id:'n2', label:{vi:'không công cụ nào nên là bằng chứng cuối cùng khi sự nghiệp một người bị đe doạ', en:"no single detector should be treated as definitive evidence when someone's career is on the line"}, d:{credibility:20, stress:-8}},
+             {id:'n3', label:{vi:'mời mọi người tự chấm tác phẩm của mình để thấy các công cụ này sai lệch ra sao', en:'invites everyone to test their own art and see how unreliable these tools really are'}, d:{credibility:15, trust:15, stress:-15}}]
+  },
+  aiReply:{
+    attacker:[{label:{vi:'Cộng đồng report các bài công kích vô căn cứ', en:'Community reports the baseless attack posts'}, d:{stress:-8}, side:'net'},
+              {label:{vi:'Hoạ sĩ chuyên môn xác nhận nét vẽ tay thật', en:'Professional artists confirm the authentic handmade brushwork'}, d:{stress:-6, credibility:20}, side:'net'}],
+    netizen:[{label:{vi:'Victor tiếp tục đăng bài phân tích chỉ trích', en:'Victor keeps posting critical analyses'}, d:{influence:20, stress:15}, side:'atk'},
+             {label:{vi:'Một số fan của Victor vào công kích cá nhân Linh', en:"Some of Victor's fans start personally attacking Linh"}, d:{influence:12, stress:12, trust:-5}, side:'atk'}]
+  },
+  win:(s)=>{ const atk = s.atk>s.clr && s.stress>80; const net = s.clr>s.atk && s.stress<75; return atk?'atk':net?'net':null; },
+  lessons:{vi:["Ý thức cảnh giác với AI là tốt, nhưng hãy công nhận công sức thật của một nghệ sĩ chân chính.","Kết quả 'AI Detector' không phải lúc nào cũng đáng tin — cần nhiều nguồn xác minh khác nhau.","Một vài dòng phân tích mập mờ giữa đêm cũng đủ để dập tắt một giấc mơ.","Trước khi kết luận, hãy cho người trong cuộc cơ hội trình bày quy trình của họ."],
+           en:["AI-awareness is good, but truly acknowledge the hard work of a genuine artist.","'AI Detector' results aren't always reliable — they need multiple sources of verification.","Just a few vague late-night analysis lines are enough to end someone's dream.","Before concluding, give the person involved a chance to show their process."]},
+  endings:{
+    atk:{headline:{vi:"Nữ sinh viên trong vụ 'gian lận AI' ngừng mọi hoạt động sáng tác", en:"Student at the center of the 'AI fraud' case has stopped creating entirely"},
+         body:{vi:'Linh không còn đăng bài từ nhiều tuần nay. Bạn bè xác nhận cô đã từ bỏ đam mê hội hoạ. Nếu bạn hoặc ai đó bạn biết đang gặp khó khăn về tâm lý, xin đừng ngần ngại tìm người để chia sẻ.', en:"Linh hasn't posted in weeks. Friends confirm she has given up on painting entirely. If you or someone you know is struggling, please don't hesitate to reach out for support."}, dm:null, sensitive:true},
+    net:{headline:{vi:"Linh công bố toàn bộ quy trình vẽ tay, giải thưởng được giữ nguyên", en:"Linh publishes her full hand-drawing process, keeps her award"},
+         body:{vi:'Video timelapse cùng xác nhận từ các hoạ sĩ chuyên môn đã dập tắt nghi ngờ. Ban tổ chức chính thức giữ nguyên giải thưởng cho Linh.', en:'The timelapse video and expert confirmations put the doubts to rest. The organizers have officially upheld her award.'},
+         dm:{vi:'Cảm ơn mọi người đã tin vào công sức thật của mình 💛', en:'Thank you all for believing in my real work 💛'}},
+    neutral:{headline:{vi:"Vụ 'gian lận AI' của Linh vẫn còn gây tranh cãi", en:"Linh's 'AI fraud' case remains contested"},
+             body:{vi:'Cộng đồng chưa đạt được đồng thuận. Linh tạm dừng nhận đơn đặt vẽ trong lúc chờ kết luận rõ ràng hơn.', en:'The community hasn\'t reached consensus. Linh has paused commissions while awaiting a clearer resolution.'}, dm:null}
+  }
+}
+};
+const GENERIC_COMMENTS = {
+  hoi1:[{vi:'Ghi nhận, cảm ơn bạn đã note lại!', en:'Noted, thanks for flagging this!'}],
+  myAtk:[{vi:'Đúng r đó, nhìn là biết!!', en:"Exactly, you can just tell!!"},{vi:'Report tài khoản này đi mọi người', en:'Everyone report this account'}],
+  myNet:[{vi:'Cảm ơn bạn đã bình tĩnh xác minh 🙏', en:'Thanks for calmly fact-checking 🙏'}],
+  aiAtk:[{vi:'Trời, lại thêm chuyện nữa á', en:'Ugh, more drama now'}],
+  aiNet:[{vi:'Mong sự thật sớm sáng tỏ', en:'Hope the truth comes out soon'}],
+  ending:[{vi:'Cảm ơn trang tin đã cập nhật', en:'Thanks for the update'},{vi:'Mong mọi chuyện sớm ổn', en:'Hope things get better soon'}]
+};
+function gc(key,i){ return GENERIC_COMMENTS[key][i%GENERIC_COMMENTS[key].length][LANG]; }
+
+/* ================================= STATE ================================= */
+let S = null;
+let CUR = null; // current scenario data
+let curScenarioId = null;
+let feedPosts = [];
+let threads = {};
+let notifTab='all', profileTab='posts';
+
+function freshState(scn, faction){
+  return {
+    scenarioId:scn.id, faction, hoi:1, ap:1,
+    stress:scn.seed.stress, trust:scn.seed.trust, isolation:scn.seed.isolation, atk:scn.seed.atk, clr:0,
+    pool:{ hoi1: scn.article.keywords.map(k=>k.id), attacker: scn.kw.attacker.map(k=>k.id), netizen: scn.kw.netizen.map(k=>k.id) },
+    aiUsed:0, tray:[], notifCount:0, msgCount:0, notifs:[], ended:false
+  };
+}
+
+/* ================================= LEVEL SELECT ================================= */
+function renderLevelSelect(){
+  const el = document.getElementById('onb-select');
+  el.innerHTML = `
+    <div class="onb-eyebrow">${tt('chooseLevel')}</div>
+    <h1>${tt('chooseLevelH1')}</h1>
+    <div class="lv-grid">
+      ${Object.values(SCENARIOS).map(scn=>`
+        <button class="lv-card" onclick="chooseScenario('${scn.id}')">
+          <div class="lv-cover" style="background:${scn.cover};">${scn.icon}<span class="diff">${scn.difficulty[LANG].toUpperCase()}</span></div>
+          <div class="lv-body"><div class="lv-id">${scn.id.toUpperCase()} · ${scn.eyebrow[LANG]}</div><div class="lv-title">${scn.title[LANG]}</div></div>
+        </button>`).join('')}
+    </div>`;
+}
+function chooseScenario(id){
+  curScenarioId = id; CUR = SCENARIOS[id];
+  document.getElementById('onb-select').style.display='none';
+  const el = document.getElementById('onb-brief');
+  el.style.display='block';
+  el.innerHTML = `
+    <button class="onb-back" onclick="backToLevels()">${tt('backToLevels')}</button>
+    <div class="onb-eyebrow">${id.toUpperCase()} · UNES SOCIAL — ${CUR.eyebrow[LANG]}</div>
+    <h1>${CUR.title[LANG]}</h1>
+    <div class="onb-card">${tt('randomNote')}</div>
+    <button class="btn brand" style="width:100%; margin-top:6px; padding:13px; display:flex; justify-content:center; align-items:center;" onclick="randomizeAndStart()">${tt('startBtn')}</button>`;
+}
+function backToLevels(){
+  document.getElementById('onb-brief').style.display='none';
+  document.getElementById('onb-select').style.display='block';
+}
+function randomizeAndStart(){ startGame(Math.random()<0.5 ? 'attacker' : 'netizen'); }
+
+function startGame(faction){
+  S = freshState(CUR, faction);
+  document.getElementById('onb').style.display='none';
+  const isAtk = faction==='attacker';
+  document.getElementById('role-chip').className='role-chip '+(isAtk?'atk':'net');
+  document.getElementById('role-chip').textContent = tt(isAtk?'roleAtk':'roleNet');
+  document.getElementById('goal-txt').textContent = tt(isAtk?'secretGoalAtk':'secretGoalNet');
+  document.getElementById('side-victim-label').textContent = CUR.victim.name;
+  document.getElementById('msg-victim-name').textContent = CUR.victim.name;
+  document.getElementById('thread-name').textContent = CUR.victim.name;
+  document.getElementById('msg-victim-av').textContent = CUR.victim.init;
+  document.getElementById('msg-victim-av').style.background = CUR.victim.color;
+  document.getElementById('thread-av').textContent = CUR.victim.init;
+  document.getElementById('thread-av').style.background = CUR.victim.color;
+  document.getElementById('profile-av').textContent = CUR.victim.init;
+  document.getElementById('profile-av').style.background = CUR.victim.color;
+  document.getElementById('profile-cover').style.background = CUR.victim.cover;
+  document.getElementById('profile-name').textContent = CUR.victim.name;
+  document.getElementById('profile-sub').textContent = CUR.victim.bio[0] ? CUR.victim.bio[0].t[LANG] : '';
+  document.getElementById('profile-bio').innerHTML = CUR.victim.bio.map(b=>`<span>${b.ic} ${b.t[LANG]}</span>`).join('');
+  threads = {}; threads[CUR.victim.name] = [{txt:{vi:'Không biết mọi người đang nói gì về mình nữa...', en:"I don't even know what people are saying about me anymore..."}, side:'them'}];
+  feedPosts = [];
+  pushNotif({vi:`Bạn đã tham gia ${CUR.eyebrow.vi.toLowerCase()} — sự việc của ${CUR.victim.name} đang lan truyền.`, en:`You joined the ${CUR.eyebrow.en.toLowerCase()} — ${CUR.victim.name}'s situation is going viral.`});
+  renderFeed(); renderRail(); renderProfileFeed();
+}
+
+/* ================================= NAV / PANELS ================================= */
+function showPanel(name){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active', p.dataset.panel===name));
+  document.querySelectorAll('.side-item[data-panel]').forEach(p=>p.classList.toggle('on', p.dataset.panel===name));
+  document.querySelectorAll('.nav-tab[data-panel]').forEach(p=>p.classList.toggle('on', p.dataset.panel===name));
+  if(name==='messages'){ S && (S.msgCount=0); updateBadges(); renderThread(); }
+  if(name==='notifications'){ S && (S.notifCount=0); updateBadges(); renderNotifs(); }
+}
+function updateBadges(){
+  const msg = S?S.msgCount:0, nt = S?S.notifCount:0;
+  ['badge-msg'].forEach(id=>document.getElementById(id).textContent=msg);
+  ['badge-notif'].forEach(id=>document.getElementById(id).textContent=nt);
+  document.getElementById('side-msg-count').textContent = msg;
+  document.getElementById('side-notif-count').textContent = nt;
+  document.getElementById('badge-msg').style.display = msg? 'flex':'none';
+  document.getElementById('badge-notif').style.display = nt? 'flex':'none';
+}
+function pushNotif(obj){ if(!S) return; S.notifs.unshift({txt:obj, t:LANG==='vi'?'vừa xong':'just now'}); S.notifCount++; updateBadges(); }
+function pushMsg(txt, side){ if(!S) return; threads[CUR.victim.name].push({txt, side}); if(side==='them'){ S.msgCount++; updateBadges(); } }
+function setNotifTab(tab){ notifTab=tab; document.querySelectorAll('.notif-tabs button').forEach(b=>b.classList.toggle('on', b.dataset.tab===tab)); renderNotifs(); }
+function markAllRead(){ if(S) S.notifCount=0; updateBadges(); toast(LANG==='vi'?'Đã đánh dấu tất cả là đã đọc.':'All marked as read.'); }
+function setProfileTab(tab){ profileTab=tab; document.querySelectorAll('.profile-tabs button').forEach(b=>b.classList.toggle('on', b.dataset.tab===tab)); renderProfileFeed(); }
+
+/* ================================= KEYWORD TRAY ================================= */
+function toggleKw(kObj){
+  const idx = S.tray.findIndex(x=>x.id===kObj.id);
+  if(idx>-1) S.tray.splice(idx,1); else S.tray.push(kObj);
+  document.querySelectorAll(`[data-kwid="${kObj.id}"]`).forEach(el=>el.classList.toggle('picked'));
+  renderTray();
+}
+function renderTray(){
+  const tray = document.getElementById('tray');
+  document.getElementById('tray-pills').innerHTML = S.tray.map(k=>`<span class="tray-pill">${k.label[LANG]}<button onclick="removeKw('${k.id}')">✕</button></span>`).join('');
+  tray.classList.toggle('show', S.tray.length>0);
+  document.getElementById('tray-post-btn').className = 'btn ' + (S.faction==='attacker'?'atk':'net');
+}
+function removeKw(id){ S.tray = S.tray.filter(x=>x.id!==id); document.querySelectorAll(`[data-kwid="${id}"]`).forEach(el=>el.classList.remove('picked')); renderTray(); }
+function clearTray(){ S.tray.forEach(k=>document.querySelectorAll(`[data-kwid="${k.id}"]`).forEach(el=>el.classList.remove('picked'))); S.tray=[]; renderTray(); }
+function onKwClick(id){
+  const poolKey = S.hoi===1 ? 'hoi1' : S.faction;
+  if(!S.pool[poolKey].includes(id)) return;
+  const source = S.hoi===1 ? CUR.article.keywords : CUR.kw[S.faction];
+  const k = source.find(x=>x.id===id);
+  if(k) toggleKw(k);
+}
+function refreshKwStates(){
+  const hoi1Pool = S.pool.hoi1, facPool = S.pool[S.faction]||[];
+  document.querySelectorAll('[data-kwid]').forEach(el=>{
+    const avail = hoi1Pool.includes(el.dataset.kwid) || facPool.includes(el.dataset.kwid);
+    el.classList.toggle('used', !avail);
+  });
+}
+
+/* ================================= COMPOSER ================================= */
+function openComposer(){
+  const isAtk = S.faction==='attacker';
+  const words = S.tray.map(k=>k.label[LANG]);
+  let caption;
+  if(S.hoi===1){
+    caption = LANG==='vi' ? `Mọi người ơi, để ý coi thử: ${words.join(', ')}. Ai biết thêm gì không, bình luận cho mình biết với.` : `Hey everyone, take a look at this: ${words.join(', ')}. Let me know in the comments if you know more.`;
+  } else if(isAtk){
+    caption = LANG==='vi' ? `Nói thật là nhìn ${words.join(' + ')} thì ai cũng nghĩ giống mình thôi đúng không? Cẩn thận nha mọi người 😤` : `Honestly, looking at ${words.join(' + ')}, wouldn't anyone think the same? Be careful out there 😤`;
+  } else {
+    caption = LANG==='vi' ? `Xin mọi người bình tĩnh đọc hết: ${words.join('. ')}. Đừng vội kết luận khi chưa có đủ thông tin nhé.` : `Please read this calmly: ${words.join('. ')}. Don't jump to conclusions without enough information.`;
+  }
+  document.getElementById('gen-caption').value = caption;
+
+  const deltas = {};
+  S.tray.forEach(k=>{ if(k.d) Object.entries(k.d).forEach(([kk,v])=>{ deltas[kk]=(deltas[kk]||0)+v; }); });
+  const scan = document.getElementById('scan-mini');
+  if(Object.keys(deltas).length===0){
+    scan.innerHTML = `<div class="scan-mini-row"><span class="k">${tt('scanEmpty')}</span></div>`;
+  } else {
+    const labelMap = {stress:{vi:'Stress',en:'Stress'}, trust:{vi:'Trust',en:'Trust'}, isolation:{vi:'Isolation',en:'Isolation'}, influence:{vi:'Công kích',en:'Attack'}, credibility:{vi:'Làm rõ',en:'Clarify'}};
+    scan.innerHTML = Object.entries(deltas).map(([k,v])=>`<div class="scan-mini-row"><span class="k">${labelMap[k][LANG]}</span><span class="v ${v>0?'up':'down'}">${v>0?'+':''}${v}</span></div>`).join('');
+  }
+  document.getElementById('post-confirm-btn').className = 'btn ' + (isAtk?'atk':'net');
+  document.getElementById('modal-bg').classList.add('show');
+}
+function closeComposer(){ document.getElementById('modal-bg').classList.remove('show'); }
+
+function confirmPost(){
+  const isAtk = S.faction==='attacker';
+  const caption = document.getElementById('gen-caption').value;
+  const deltas = {};
+  S.tray.forEach(k=>{ if(k.d) Object.entries(k.d).forEach(([kk,v])=>{ deltas[kk]=(deltas[kk]||0)+v; }); });
+  applyDelta(deltas);
+
+  const poolKey = S.hoi===1 ? 'hoi1' : S.faction;
+  S.pool[poolKey] = S.pool[poolKey].filter(id=>!S.tray.find(k=>k.id===id));
+
+  const myComments = S.hoi===1 ? [gc('hoi1',0)] : (isAtk ? [gc('myAtk',0), gc('myAtk',1)] : [gc('myNet',0)]);
+  addPost({name:{vi:'Bạn (Alex Chen)',en:'You (Alex Chen)'}, init:'A', color: isAtk?'var(--atk)':'var(--net)', body:{vi:caption,en:caption}, mine:isAtk?'mine-atk':'mine-net', comments:myComments});
+
+  clearTray(); closeComposer();
+
+  if(S.hoi===1){
+    S.ap = 0;
+    pushNotif({vi:`Bạn đã ghi lại thông tin đầu tiên về sự việc.`, en:`You've noted the first facts about the case.`});
+  } else {
+    const reply = CUR.aiReply[S.faction][S.aiUsed];
+    if(reply){
+      applyDelta(reply.d);
+      S.aiUsed++;
+      const replyIsAtk = reply.side==='atk';
+      addPost({name: replyIsAtk?CUR.hoi2Intro.attacker.author:{vi:`${CUR.victim.name} (qua bạn bè)`,en:`${CUR.victim.name} (via a friend)`}, init: replyIsAtk?'?':CUR.victim.init, color: replyIsAtk?'var(--atk)':'var(--net)', body:reply.label, mine:false,
+        comments:[replyIsAtk?gc('aiAtk',0):gc('aiNet',0)]});
+      if(!replyIsAtk){
+        pushMsg({vi:'Cảm ơn bạn đã đứng về phía mình, mình đỡ hơn chút rồi.', en:'Thank you for standing by me, I feel a bit better now.'}, 'them');
+      } else if(S.faction==='netizen'){
+        pushMsg({vi:'Họ lại đăng thêm rồi... mình không biết phải làm sao nữa.', en:"They posted again... I don't know what to do anymore."}, 'them');
+      }
+    }
+    S.ap = 0;
+  }
+  renderFeed();
+  if(detectEnding()){ showEnding(); return; }
+  renderRail();
+}
+function applyDelta(d){
+  if(d.stress) S.stress=clamp(S.stress+d.stress);
+  if(d.trust) S.trust=clamp(S.trust+d.trust);
+  if(d.isolation) S.isolation=clamp(S.isolation+d.isolation);
+  if(d.influence) S.atk += d.influence;
+  if(d.credibility){ if(d.credibility>0) S.clr+=d.credibility; else S.atk+=Math.abs(d.credibility); }
+}
+function clamp(v){ return Math.max(0, Math.min(100, v)); }
+function detectEnding(){ return CUR.win(S)!==null; }
+
+/* ================================= FEED ================================= */
+function addPost(p){ feedPosts.push(p); }
+function renderFeed(){
+  const feed = document.getElementById('feed');
+  feed.innerHTML='';
+
+  const art = CUR.article;
+  let body = art.body[LANG];
+  art.keywords.forEach(k=>{ body = body.replace(`{${k.id}}`, `<mark class="kw" data-kwid="${k.id}" onclick="onKwClick('${k.id}')">${k.label[LANG]}</mark>`); });
+  const titleHtml = art.title ? `<b>${art.title[LANG]}</b><br>` : '';
+  const el = document.createElement('div');
+  el.className='post';
+  el.innerHTML = `
+    <div class="post-head">
+      <div class="av" style="width:40px;height:40px;font-size:14px;background:var(--text-faint); color:#fff;">?</div>
+      <div><div class="post-name">${art.author[LANG]}${art.verified?'<span class="verify" title="Verified"><svg viewBox="0 0 24 24" fill="#fff"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg></span>':''}</div><div class="post-meta">${art.timestamp?art.timestamp[LANG]:(LANG==='vi'?'2 giờ trước':'2 hours ago')} · 🌐 Public</div></div>
+      <button class="post-more">•••</button>
+    </div>
+    <div class="post-body">${titleHtml}${body}</div>
+    <div class="post-media"><div class="cap-icon">▶</div>
+      ${art.pin?`<div class="kw-pin" style="top:40%; left:58%;" data-kwid="${art.pin.id}" onclick="onKwClick('${art.pin.id}')">${art.pin.label[LANG]}</div>`:''}
+    </div>
+    <div class="post-stats"><span>❤️😡 214</span><span data-count>47</span></div>
+    ${postBar(0)}
+    <div class="comments-block" data-comments>${renderComments([LANG==='vi'?'Trời đất, report ngay đi mọi người!!':'Oh my god, report this right now!!', LANG==='vi'?'Ủa nhìn quen ghê, ai biết là ai không':"Wait this looks familiar, does anyone know who this is"])}</div>
+  `;
+  feed.appendChild(el);
+
+  feedPosts.forEach((p,i)=>{
+    const card = document.createElement('div');
+    card.className = 'post ' + (p.mine||'') + (p.isEnding?' ending':'');
+    card.innerHTML = `
+      <div class="post-head">
+        <div class="av" style="width:40px;height:40px;font-size:14px;background:${p.color}; color:#0e0e10;">${p.init}</div>
+        <div><div class="post-name">${p.name[LANG]}${p.verified?'<span class="verify" title="Verified"><svg viewBox="0 0 24 24" fill="#fff"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg></span>':''}</div><div class="post-meta">${LANG==='vi'?'vài phút trước':'a few minutes ago'} · 🌐 Public</div></div>
+        <button class="post-more">•••</button>
+      </div>
+      <div class="post-body">${p.body[LANG]}</div>
+      <div class="post-stats"><span>❤️ ${8+((i*7)%40)}</span><span data-count>${p.comments.length}</span></div>
+      ${postBar(i+1)}
+      <div class="comments-block" data-comments>${renderComments(p.comments)}</div>
+    `;
+    feed.appendChild(card);
+  });
+
+  S.tray.forEach(k=>document.querySelectorAll(`[data-kwid="${k.id}"]`).forEach(e=>e.classList.add('picked')));
+  refreshKwStates();
+}
+function postBar(pid){
+  return `<div class="post-bar">
+    <button onclick="toggleLike(this, ${pid})">👍 <span data-i18n-inline="like">${LANG==='vi'?'Thích':'Like'}</span></button>
+    <button onclick="toggleCommentBox(this)">💬 <span data-i18n-inline="comment">${LANG==='vi'?'Bình luận':'Comment'}</span></button>
+    <button onclick="shareThis(this)">↗ <span data-i18n-inline="share">${LANG==='vi'?'Chia sẻ':'Share'}</span></button>
+  </div>`;
+}
+function toggleLike(btn, pid){
+  btn.classList.toggle('liked');
+  const stat = btn.closest('.post').querySelector('.post-stats span');
+  const n = parseInt(stat.textContent.match(/\d+/)[0]);
+  stat.innerHTML = `❤️${btn.classList.contains('liked') ? ' 👍':''} ${btn.classList.contains('liked') ? n+1 : n-1}`;
+}
+function shareThis(btn){
+  const stat = btn.closest('.post').querySelectorAll('.post-stats span')[1];
+  const n = parseInt(stat.dataset.count||stat.textContent.match(/\d+/)[0]);
+  stat.dataset.count = n+1;
+  stat.textContent = n+1;
+  toast(LANG==='vi'?'Đã sao chép liên kết bài viết.':'Post link copied.');
+}
+function toggleCommentBox(btn){
+  const post = btn.closest('.post');
+  let box = post.querySelector('.comment-compose');
+  if(box){ box.remove(); return; }
+  box = document.createElement('div');
+  box.className='comment-compose';
+  box.innerHTML = `<input placeholder="${LANG==='vi'?'Viết bình luận...':'Write a comment...'}"><button>${LANG==='vi'?'Gửi':'Send'}</button>`;
+  post.querySelector('[data-comments]').after(box);
+  const input = box.querySelector('input');
+  const send = ()=>{
+    const val = input.value.trim();
+    if(!val) return;
+    const row = document.createElement('div');
+    row.className='comment-row';
+    row.innerHTML = `<div class="av" style="width:28px;height:28px;font-size:11px;background:var(--brand); color:#fff;">A</div><div class="comment-bub"><b>Alex Chen</b>${val}</div>`;
+    post.querySelector('[data-comments]').appendChild(row);
+    input.value='';
+    const stat = post.querySelectorAll('.post-stats span')[1];
+    const n = parseInt(stat.dataset.count||stat.textContent.match(/\d+/)[0]);
+    stat.dataset.count=n+1; stat.textContent=n+1;
+  };
+  box.querySelector('button').onclick = send;
+  input.onkeydown = (e)=>{ if(e.key==='Enter') send(); };
+  input.focus();
+}
+const DEFAULT_AVATAR_SVG = `<svg viewBox="0 0 40 40" width="100%" height="100%"><circle cx="20" cy="20" r="20" fill="#9aa0a6"/><circle cx="20" cy="16" r="7" fill="#e4e6eb"/><path d="M6 36c1.5-8 7.5-12.5 14-12.5S32.5 28 34 36z" fill="#e4e6eb"/></svg>`;
+function renderComments(list){
+  return list.map(c=>{
+    const text = typeof c==='string' ? c : c;
+    return `<div class="comment-row"><div class="av" style="background:#c8ccd0; overflow:hidden;">${DEFAULT_AVATAR_SVG}</div><div class="comment-bub">${text}</div></div>`;
+  }).join('');
+}
+
+/* ================================= HOI2 INJECTION ================================= */
+function injectHoi2Post(){
+  const items = CUR.kw[S.faction];
+  const kwHtml = items.map(k=>`<mark class="kw" data-kwid="${k.id}" onclick="onKwClick('${k.id}')">${k.label[LANG]}</mark>`).join(S.faction==='netizen'?'. ':', ');
+  const src = CUR.hoi2Intro[S.faction];
+  const bodyVi = src.template.vi.replace('{kw}', items.map(k=>`<mark class="kw" data-kwid="${k.id}" onclick="onKwClick('${k.id}')">${k.label.vi}</mark>`).join(S.faction==='netizen'?'. ':', '));
+  const bodyEn = src.template.en.replace('{kw}', items.map(k=>`<mark class="kw" data-kwid="${k.id}" onclick="onKwClick('${k.id}')">${k.label.en}</mark>`).join(S.faction==='netizen'?'. ':', '));
+  addPost({name:src.author, init:src.init, color:src.color, body:{vi:bodyVi, en:bodyEn}, mine:null, comments:(function(){ const c=[S.faction==='attacker'?gc('aiAtk',0):gc('aiNet',0)]; if(src.buried) c.push(`🫥 <b>${src.buried.name[LANG]}</b> — ${src.buried.text[LANG]}`); return c; })()});
+}
+
+/* ================================= NOTIFICATIONS ================================= */
+function renderNotifs(){
+  const list = S ? S.notifs : [];
+  const shown = notifTab==='unread' ? list.slice(0,1) : list;
+  document.getElementById('notif-list').innerHTML = shown.map(n=>`
+    <div class="notif-item"><div class="av" style="width:40px;height:40px;font-size:13px;background:var(--panel-2); color:var(--text);">🔔</div>
+      <div class="txt">${n.txt[LANG]}<div class="time">${n.t}</div></div><div class="notif-dot"></div></div>
+  `).join('') || `<div class="goal-txt">${tt('noNotif')}</div>`;
+}
+
+/* ================================= MESSENGER ================================= */
+function renderThread(){
+  const body = document.getElementById('thread-body');
+  if(!CUR){ body.innerHTML=''; return; }
+  const list = threads[CUR.victim.name] || [];
+  body.innerHTML = list.map(m=>`
+    <div class="bub-row ${m.side==='me'?'me':''}">
+      ${m.side==='them'?`<div class="av" style="width:24px;height:24px;font-size:10px;background:${CUR.victim.color}; color:#0e0e10;">${CUR.victim.init}</div>`:''}
+      <div class="bub ${m.side==='me'?'me':'them'}">${m.txt[LANG]}</div>
+    </div>`).join('');
+  document.getElementById('chat-preview').textContent = list.length? list[list.length-1].txt[LANG] : '…';
+  body.scrollTop = body.scrollHeight;
+}
+
+/* ================================= PROFILE ================================= */
+function renderProfileFeed(){
+  const wrap = document.getElementById('profile-feed');
+  if(!CUR){ wrap.innerHTML=''; return; }
+  if(profileTab==='about'){
+    wrap.innerHTML = `<div class="widget">${CUR.victim.bio.map(b=>`<div class="goal-txt">${b.ic} ${b.t[LANG]}</div>`).join('')}</div>`;
+    return;
+  }
+  if(profileTab==='friends'){
+    wrap.innerHTML = `<div class="widget"><div class="goal-txt">${LANG==='vi'?'Danh sách bạn bè chưa khả dụng trong bản demo.':'Friends list is not available in this demo.'}</div></div>`;
+    return;
+  }
+  const realPosts = (CUR.victim.posts||[]).map(p=>`<div class="post"><div class="post-head">
+      <div class="av" style="width:40px;height:40px;font-size:14px;background:${CUR.victim.color}; color:#0e0e10;">${CUR.victim.init}</div>
+      <div><div class="post-name">${CUR.victim.name}</div><div class="post-meta">${p.time[LANG]} · 🌐 Public</div></div></div>
+      <div class="post-body"><b>${p.title[LANG]}</b><br>${p.body[LANG]}</div>
+      <div class="post-stats"><span>❤️ ${20+((p.title.vi.length*3)%60)}</span><span data-count>${2+(p.title.vi.length%5)}</span></div>
+    </div>`).join('');
+  if(S.hoi<2){
+    wrap.innerHTML = realPosts + `<div class="widget"><div class="goal-txt">${LANG==='vi'?`Bài viết điều tra & từ khoá của ${CUR.victim.name} sẽ mở khoá khi bước sang Hồi 2.`:`${CUR.victim.name}'s investigation post & keywords will unlock in Act 2.`}</div></div>`;
+    refreshKwStates();
+    return;
+  }
+  const items = CUR.kw[S.faction];
+  const investigationPost = `<div class="post"><div class="post-head">
+      <div class="av" style="width:40px;height:40px;font-size:14px;background:${CUR.victim.color}; color:#0e0e10;">${CUR.victim.init}</div>
+      <div><div class="post-name">${CUR.victim.name}</div><div class="post-meta">${LANG==='vi'?'1 giờ trước':'1 hour ago'} · 🌐 Public</div></div></div>
+      <div class="post-body">${LANG==='vi'?'Mọi người ơi cho mình giải thích:':'Everyone, please let me explain:'} ${items.map(k=>`<mark class="kw" data-kwid="${k.id}" onclick="onKwClick('${k.id}')">${k.label[LANG]}</mark>`).join(', ')}.</div>
+      <div class="post-stats"><span>❤️ 12</span><span data-count>3</span></div>
+    </div>`;
+  wrap.innerHTML = investigationPost + realPosts;
+  refreshKwStates();
+}
+
+/* ================================= RAIL / HOI PROGRESSION ================================= */
+const HOI_NAMES = {vi:{1:'MỒI LỬA',2:'HIỆU ỨNG LAN TRUYỀN',3:'ĐỐI DIỆN HẬU QUẢ'}, en:{1:'THE SPARK',2:'RIPPLE EFFECT',3:'FACING THE CONSEQUENCES'}};
+function renderRail(){
+  document.getElementById('hoi-label').textContent = `${LANG==='vi'?'HỒI':'ACT'} ${S.hoi} · ${HOI_NAMES[LANG][S.hoi]}`;
+  document.getElementById('ap-pill').textContent = S.ap>0 ? `${S.ap} ${tt('turns')}` : (S.hoi<3?tt('outOfTurns'):tt('over'));
+  const total = Math.max(S.atk+S.clr,1);
+  const netPct = Math.round((S.clr/total)*100);
+  document.getElementById('fill-net').style.width = netPct+'%';
+  document.getElementById('fill-atk').style.width = (100-netPct)+'%';
+  document.getElementById('val-net').textContent = S.clr;
+  document.getElementById('val-atk').textContent = S.atk;
+  document.getElementById('v-stress').textContent = S.stress;
+  document.getElementById('v-trust').textContent = S.trust;
+  document.getElementById('v-iso').textContent = S.isolation;
+
+  let cont = document.getElementById('continue-widget');
+  if(cont) cont.remove();
+  if(S.ap<=0 && !S.ended){
+    const w = document.createElement('div');
+    w.className='widget'; w.id='continue-widget';
+    if(S.hoi<3){
+      w.innerHTML = `<div class="widget-title">${tt('next')}</div><button class="btn ${S.faction==='attacker'?'atk':'net'}" style="width:100%;" onclick="nextHoi()">${tt('toHoi')} ${S.hoi+1}</button>`;
+    } else {
+      w.innerHTML = `<div class="widget-title">${tt('next')}</div><button class="btn ghost" style="width:100%;" onclick="showEnding()">${tt('seeEnding')}</button>`;
+    }
+    document.querySelector('.rail').appendChild(w);
+  }
+}
+function nextHoi(){
+  S.hoi++;
+  S.ap = (S.hoi<3 && S.pool[S.faction].length>0) ? 1 : (S.hoi<3?1:0);
+  if(S.hoi===2){
+    pushNotif({vi:`Bảng tin đang bùng nổ bình luận về sự việc của ${CUR.victim.name}.`, en:`The feed is exploding with comments about ${CUR.victim.name}'s situation.`});
+    renderProfileFeed();
+    injectHoi2Post();
+  }
+  renderFeed();
+  renderRail();
+}
+function showEnding(){
+  S.ended = true;
+  const result = CUR.win(S) || 'neutral';
+  const e = CUR.endings[result];
+  const outlet = CUR.newsOutlet || {vi:'theTime News Outlet', en:'theTime News Outlet'};
+  addPost({name:outlet, init:outlet.vi[0], color:'var(--kw)', isEnding:true, verified:true,
+    body:{vi:`<b>${e.headline.vi}</b><br>${e.body.vi}`, en:`<b>${e.headline.en}</b><br>${e.body.en}`},
+    comments:[gc('ending',0), gc('ending',1)]});
+  if(e.dm) pushMsg(e.dm, 'them');
+  renderFeed();
+  showPanel('home');
+  document.querySelector('.rail').innerHTML = `
+    <div class="widget">
+      <div class="widget-title">${tt('resultTitle')}</div>
+      <div class="goal-txt" style="font-size:13.5px; color:var(--text); margin-top:0;">${e.headline[LANG]}</div>
+      ${e.sensitive ? `<div class="goal-txt" style="margin-top:10px; padding-top:10px; border-top:1px solid var(--border);">💛 ${tt('supportNote')}</div>` : ''}
+    </div>
+    <div class="widget">
+      <div class="widget-title">${tt('lessonTitle')}</div>
+      <ol class="goal-txt" style="padding-left:16px;">${CUR.lessons[LANG].map(l=>`<li style="margin-bottom:6px;">${l}</li>`).join('')}</ol>
+    </div>
+    <div class="widget"><button class="btn ghost" style="width:100%;" onclick="location.reload()">${tt('playAgain')}</button></div>
+  `;
+}
+
+/* ================================= INIT ================================= */
+applyChrome();
+renderLevelSelect();
+showPanel('home');
+</script>
+</body>
+</html>
